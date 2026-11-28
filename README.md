@@ -3,7 +3,7 @@
 Canal para moradores avisarem sobre alagamentos, bueiros entupidos e problemas de drenagem,
 e painel para a equipe da Prefeitura moderar, acompanhar e gerar relatórios em PDF (mensal, trimestral, semestral e anual).
 
-Desenvolvido pela **Voluen** · Tecnologia para cidades que evoluem.
+Desenvolvido pela **Voluen** · Tecnologia e inteligência para resolver problemas reais.
 
 ## Como funciona
 

@@ -3,7 +3,8 @@ import { Icone } from '../components/ui'
 import { VoluenMarca } from '../components/Marca'
 import { CONTATO_EMAIL, CIDADE, TEL_DEFESA_CIVIL, TEL_BOMBEIROS } from '../config'
 
-const MISSAO = 'Desenvolver tecnologia e inteligência que transformam problemas urbanos em informação útil e soluções reais, para cidadãos, governos e empresas.'
+const MISSAO = 'Desenvolver tecnologias, plataformas e soluções inteligentes que simplifiquem processos, conectem pessoas e organizações e contribuam para resolver problemas reais.'
+const VISAO = 'Ser reconhecida até 2035 como uma empresa brasileira de tecnologia capaz de desenvolver soluções inovadoras, relevantes e escaláveis, gerando impacto em diferentes setores da sociedade.'
 
 const PASSOS = [
   { t: 'O morador registra', d: 'Escolhe o tipo de problema, marca o local no mapa, pode anexar uma foto e recebe um número de protocolo. Não precisa de cadastro.', i: Icone.camera },
@@ -72,11 +73,13 @@ export default function Sobre() {
           <div className="card overflow-hidden">
             <div className="grid gap-6 p-6 sm:grid-cols-[auto_1fr] sm:items-center sm:p-8">
               <VoluenMarca className="h-9 w-auto" />
-              <p className="text-[15px] leading-relaxed text-slate-600">A Voluen desenvolve tecnologia e inteligência para cidades. O Imperatriz em Alerta é o seu primeiro produto.</p>
+              <p className="text-[15px] leading-relaxed text-slate-600">A Voluen é uma empresa brasileira de tecnologia. Desenvolvemos soluções inteligentes para resolver problemas reais, e começamos pelas cidades. O Imperatriz em Alerta é o nosso primeiro produto.</p>
             </div>
             <div className="border-t border-slate-100 bg-mist px-6 py-5 sm:px-8">
               <div className="text-xs font-semibold uppercase tracking-[.12em] text-slate-500">Nossa missão</div>
               <p className="mt-2 font-display text-lg font-medium leading-snug text-deep sm:text-xl">“{MISSAO}”</p>
+              <div className="mt-5 text-xs font-semibold uppercase tracking-[.12em] text-slate-500">Nossa visão</div>
+              <p className="mt-2 text-[15px] leading-relaxed text-slate-600">{VISAO}</p>
             </div>
           </div>
         </Bloco>
