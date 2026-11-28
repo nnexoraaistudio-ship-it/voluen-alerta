@@ -141,7 +141,7 @@ function TrocarSenha({ perfil }) {
   const [indo, setIndo] = useState(false)
   async function salvar(e) {
     e.preventDefault(); setErro('')
-    if (nova.length < 8) { setErro('A senha precisa ter pelo menos 8 caracteres.'); return }
+    if (nova.length < 12) { setErro('A senha precisa ter pelo menos 12 caracteres. Dica: use uma frase curta, como "chuva-forte-no-bacuri".'); return }
     if (nova !== repete) { setErro('As duas senhas não são iguais.'); return }
     setIndo(true)
     try { await api.trocarSenha(nova) } catch (x) { setErro(/same|different/i.test(x.message) ? 'A senha nova precisa ser diferente da provisória.' : x.message) } finally { setIndo(false) }
@@ -151,9 +151,9 @@ function TrocarSenha({ perfil }) {
       <form onSubmit={salvar} className="card w-full max-w-md space-y-4 p-8">
         <div>
           <h1 className="text-xl font-semibold">Crie a sua senha</h1>
-          <p className="mt-1 text-sm text-slate-600">Olá, {perfil.nome}. Você entrou com uma senha provisória. Crie agora uma senha só sua, com pelo menos 8 caracteres.</p>
+          <p className="mt-1 text-sm text-slate-600">Olá, {perfil.nome}. Você entrou com uma senha provisória. Crie agora uma senha só sua, com pelo menos 12 caracteres. Não use a mesma senha de outros sites.</p>
         </div>
-        <div><label className="label" htmlFor="nova">Senha nova</label><input id="nova" type="password" className="input" value={nova} onChange={(e) => setNova(e.target.value)} required autoComplete="new-password" /></div>
+        <div><label className="label" htmlFor="nova">Senha nova</label><input id="nova" type="password" className="input" minLength={12} value={nova} onChange={(e) => setNova(e.target.value)} required autoComplete="new-password" /></div>
         <div><label className="label" htmlFor="rep">Repita a senha nova</label><input id="rep" type="password" className="input" value={repete} onChange={(e) => setRepete(e.target.value)} required autoComplete="new-password" /></div>
         {erro && <p className="rounded-xl bg-rose-50 p-3 text-sm text-rose-800" role="alert">{erro}</p>}
         <button className="btn-brand w-full py-3" disabled={indo}>{indo ? 'Salvando…' : 'Salvar e entrar'}</button>

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useCarregar, useSessao } from '../lib/hooks'
@@ -29,6 +30,28 @@ export function MinhasOcorrencias({ perfil }) {
   )
 }
 
+// LGPD: o morador pode apagar a própria conta a qualquer momento, sem precisar escrever para ninguém.
+function ApagarConta() {
+  const [aberto, setAberto] = useState(false)
+  const [indo, setIndo] = useState(false)
+  const [erro, setErro] = useState('')
+  async function apagar() {
+    setIndo(true); setErro('')
+    try { await api.apagarMinhaConta() } catch (x) { setErro(x.message); setIndo(false) }
+  }
+  if (!aberto) return <button onClick={() => setAberto(true)} className="text-xs font-semibold text-rose-700 underline">Apagar minha conta</button>
+  return (
+    <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
+      <p><b>Apagar sua conta?</b> Seu nome e e-mail são apagados, e também os contatos que você deixou nas suas ocorrências. As ocorrências continuam no mapa, sem nada que identifique você. Isso não pode ser desfeito.</p>
+      {erro && <p className="mt-2" role="alert">Não foi possível apagar agora: {erro}</p>}
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button disabled={indo} onClick={apagar} className="btn bg-rose-600 px-4 py-2 text-white hover:bg-rose-700">{indo ? 'Apagando…' : 'Sim, apagar'}</button>
+        <button disabled={indo} onClick={() => setAberto(false)} className="btn-ghost px-4 py-2">Cancelar</button>
+      </div>
+    </div>
+  )
+}
+
 export default function Conta() {
   const { perfil, carregado } = useSessao()
   const prov = useProvedores()
@@ -53,6 +76,7 @@ export default function Conta() {
               <Link to="/registrar" className="btn-dark"><Icone.mais /> Registrar problema</Link>
               <button onClick={() => api.sair()} className="btn-ghost">Sair da conta</button>
             </div>
+            {!perfil.papel && <div className="mt-8"><ApagarConta /></div>}
           </>
         ) : (
           <>

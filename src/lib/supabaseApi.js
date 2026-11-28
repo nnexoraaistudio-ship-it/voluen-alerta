@@ -141,6 +141,11 @@ export const supabaseApi = {
     return () => { sb.removeChannel(canal) }
   },
   async minhasOcorrencias() { return checar(await sb.rpc('minhas_ocorrencias')) || [] },
+  // LGPD: o morador apaga a própria conta e os contatos deixados nas ocorrências dele.
+  async apagarMinhaConta() {
+    checar(await sb.rpc('apagar_minha_conta'))
+    await sb.auth.signOut({ scope: 'local' })
+  },
   async listarTodas() {
     return checar(await sb.from('ocorrencias').select(COLUNAS_EQUIPE).order('created_at', { ascending: false })).map(comFoto)
   },
@@ -156,7 +161,17 @@ export const supabaseApi = {
     return checar(await sb.from('historico').select('*').eq('ocorrencia_id', id).order('created_at'))
   },
   async mudarStatus(id, status, mensagem, motivo) {
+    // Aviso recusado não fica com foto guardada (LGPD: não manter o que não será usado).
+    const foto = status === 'recusada'
+      ? (await sb.from('ocorrencias').select('foto_path').eq('id', id).single()).data?.foto_path
+      : null
     checar(await sb.rpc('mudar_status', { p_id: id, p_status: status, p_mensagem: mensagem || null, p_motivo: motivo || null }))
+    if (foto) {
+      try {
+        checar(await sb.storage.from(BUCKET).remove([foto]))
+        checar(await sb.rpc('remover_foto', { p_id: id }))
+      } catch { /* a recusa já valeu; a foto pode ser removida depois na tela da ocorrência */ }
+    }
   },
   async removerFoto(id) {
     const { data } = await sb.from('ocorrencias').select('foto_path').eq('id', id).single()

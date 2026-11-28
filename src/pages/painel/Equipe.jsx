@@ -10,8 +10,9 @@ import { cpfValido, formatarCpf, cpfMascarado, ehContaCpf } from '../../lib/cpf'
 // Senha provisória fácil de ditar (sem letras que se confundem). A pessoa troca no primeiro acesso.
 function senhaProvisoria() {
   const letras = 'abcdefghjkmnpqrstuvwxyz23456789'
-  const n = crypto.getRandomValues(new Uint32Array(10))
-  return Array.from(n, (x) => letras[x % letras.length]).join('').replace(/^(.{5})/, '$1-')
+  // 12 caracteres sorteados (ex.: abcd-efgh-jkmn): fácil de ditar e difícil de adivinhar.
+  const n = crypto.getRandomValues(new Uint32Array(12))
+  return Array.from(n, (x) => letras[x % letras.length]).join('').replace(/^(.{4})(.{4})/, '$1-$2-')
 }
 
 const Aviso = ({ msg }) => msg ? <p className={`rounded-xl p-3 text-sm ${msg.erro ? 'bg-rose-50 text-rose-800' : 'bg-emerald-50 text-emerald-800'}`} role="status">{msg.t}</p> : null

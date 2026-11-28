@@ -7,8 +7,8 @@ const SUPA = 'https://jpkmbxubifxzcekzsspt.supabase.co'
 const CSP = [
   "default-src 'self'",
   "script-src 'self'",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self'",
   `img-src 'self' data: blob: https://tile.openstreetmap.org ${SUPA}`,
   `connect-src 'self' ${SUPA} wss://jpkmbxubifxzcekzsspt.supabase.co https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee https://nominatim.openstreetmap.org`,
   "object-src 'none'",
