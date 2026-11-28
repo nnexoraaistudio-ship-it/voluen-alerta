@@ -91,7 +91,7 @@ begin
     ||   '<p style="margin:8px 0 0;font-size:12px;line-height:1.5;color:#7A8AA0">Você recebe este e-mail porque informou este endereço ao registrar o aviso. '
     ||   'Para não receber mais avisos ou pedir a exclusão dos seus dados, responda a este e-mail.</p>'
     || '</td></tr>'
-    || '<tr><td style="background:#072B5A;padding:14px 28px;font-size:12px;color:#B9C7DA">Imperatriz em Alerta, por <b style="color:#ffffff">Voluen</b> &middot; Tecnologia para cidades que evoluem.</td></tr>'
+    || '<tr><td style="background:#072B5A;padding:14px 28px;font-size:12px;color:#B9C7DA">Imperatriz em Alerta, por <b style="color:#ffffff">Voluen</b> &middot; Tecnologia e inteligência para resolver problemas reais.</td></tr>'
     || '</table></div>';
 
   perform net.http_post(
