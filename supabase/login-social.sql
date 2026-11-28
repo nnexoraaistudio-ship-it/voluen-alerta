@@ -29,54 +29,8 @@ begin
   return new;
 end $$;
 
-create or replace function public.registrar_ocorrencia(
-  p_categoria text, p_bairro text, p_rua text, p_referencia text,
-  p_lat double precision, p_lng double precision, p_descricao text, p_foto_path text,
-  p_contato_nome text, p_contato_telefone text, p_contato_email text
-) returns text
-language plpgsql security definer set search_path = public as $$
-declare
-  v_protocolo text;
-  v_id uuid;
-  v_ip text;
-  v_chave text;
-  v_email text := nullif(lower(trim(p_contato_email)), '');
-begin
-  -- Anti-abuso: no máximo 5 registros a cada 10 minutos por conexão e 120 por hora no total.
-  v_ip := split_part(coalesce(current_setting('request.headers', true)::json ->> 'x-forwarded-for', ''), ',', 1);
-  v_chave := case when trim(v_ip) <> '' then md5('voluen-alerta:' || trim(v_ip)) end;
-  delete from public.limites where criado < now() - interval '1 day';
-  if v_chave is not null and (select count(*) from public.limites where chave = v_chave and criado > now() - interval '10 minutes') >= 5 then
-    raise exception 'Muitos registros seguidos. Aguarde alguns minutos e tente de novo.';
-  end if;
-  if (select count(*) from public.ocorrencias where created_at > now() - interval '1 hour') >= 120 then
-    raise exception 'O sistema recebeu muitos registros agora. Tente de novo em alguns minutos.';
-  end if;
-  if v_chave is not null then insert into public.limites (chave) values (v_chave); end if;
-
-  -- A foto precisa ser uma que acabou de ser enviada para a pasta de fotos.
-  if p_foto_path is not null and (p_foto_path !~ '^[0-9a-f-]{36}\.jpg$'
-     or not exists (select 1 from storage.objects where bucket_id = 'fotos' and name = p_foto_path)
-     or exists (select 1 from public.ocorrencias where foto_path = p_foto_path)) then
-    raise exception 'Foto inválida. Envie a foto de novo.';
-  end if;
-  if v_email is not null and v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then
-    raise exception 'E-mail inválido.';
-  end if;
-
-  -- Protocolo com final aleatório, para ninguém conseguir adivinhar o protocolo de outra pessoa.
-  v_protocolo := 'VA-' || to_char(now() at time zone 'America/Araguaina', 'YYYY') || '-'
-                 || lpad(nextval('public.protocolo_seq')::text, 5, '0') || '-'
-                 || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 4));
-  insert into public.ocorrencias (protocolo, categoria, bairro, rua, referencia, lat, lng, descricao,
-    foto_path, contato_nome, contato_telefone, contato_email, consentimento_em, cidadao_id)
-  values (v_protocolo, p_categoria, trim(p_bairro), trim(p_rua), nullif(trim(p_referencia), ''), p_lat, p_lng,
-    trim(p_descricao), p_foto_path, nullif(trim(p_contato_nome), ''), nullif(trim(p_contato_telefone), ''),
-    v_email, now(), case when public.meu_papel() is null then auth.uid() end)
-  returning id into v_id;
-  insert into public.historico (ocorrencia_id, status) values (v_id, 'moderacao');
-  return v_protocolo;
-end $$;
+-- A função registrar_ocorrencia (que liga a ocorrência à conta do morador) agora fica em
+-- schema.sql e seguranca.sql, com as proteções novas. Não foi repetida aqui para não desfazê-las.
 
 -- Ocorrências do morador que entrou com Google/Apple (só as dele).
 create or replace function public.minhas_ocorrencias() returns json

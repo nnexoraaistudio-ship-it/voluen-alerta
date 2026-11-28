@@ -184,6 +184,7 @@ export const demoApi = {
     return ler().ocorrencias.filter((o) => o.cidadao_id === sessao.id)
       .map(({ protocolo, categoria, bairro, rua, status, created_at }) => ({ protocolo, categoria, bairro, rua, status, created_at }))
   },
+  async apagarMinhaConta() { await this.sair() },
   async entrarCpf() { throw new Error('No modo demonstração, escolha um perfil acima.') },
   async trocarSenha() {},
   async criarMembro({ nome, cpf, papel }) {
