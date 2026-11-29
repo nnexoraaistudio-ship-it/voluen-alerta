@@ -222,6 +222,7 @@ export const demoApi = {
   async removerFoto(id) { const s = ler(); s.ocorrencias.find((x) => x.id === id).foto_url = null; salvar(s) },
   async apagarContato(id) { const s = ler(); Object.assign(s.ocorrencias.find((x) => x.id === id), { contato_nome: '', contato_telefone: '', contato_email: '' }); salvar(s) },
   async listarEquipe() { return ler().equipe },
+  async listarAuditoria() { return [] },
   async mudarPapel(uid, papel) { const s = ler(); s.equipe.find((u) => u.id === uid).papel = papel; salvar(s) },
   reiniciarDemo() { salvar(semente()) },
   equipeDemo: EQUIPE_DEMO,
