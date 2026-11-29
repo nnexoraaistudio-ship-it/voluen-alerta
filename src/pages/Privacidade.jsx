@@ -1,6 +1,6 @@
 import { CONTATO_EMAIL, RESPONSAVEL } from '../config'
 
-const ATUALIZADA = '28 de novembro de 2026'
+const ATUALIZADA = '29 de novembro de 2026'
 const S = ({ n, t, children }) => (
   <section className="border-t border-slate-200 pt-6">
     <h2 className="text-xl font-semibold">{n}. {t}</h2>
@@ -23,9 +23,9 @@ export default function Privacidade() {
             <li><b>Sobre a ocorrência:</b> tipo do problema, bairro, rua, ponto de referência, local marcado no mapa, descrição, foto (se você enviar), data e hora do registro.</li>
             <li><b>Sobre você, só se quiser informar:</b> nome, telefone ou e-mail. O registro anônimo é sempre possível.</li>
             <li><b>Se você entrar com Google ou Apple (opcional):</b> recebemos dessas empresas apenas o seu nome e e-mail, para manter a sua conta e mostrar as ocorrências que você registrou. Não recebemos sua senha nem acesso a mais nada da sua conta. Você pode apagar a sua conta quando quiser, em Minha conta › Apagar minha conta.</li>
-            <li><b>Equipe que usa o painel de gestão:</b> nome, CPF ou e-mail de login, função e o registro de quem mudou a situação de cada ocorrência e quando. Esses dados servem só para controlar o acesso e saber quem fez cada ação.</li>
+            <li><b>Equipe que usa o painel de gestão:</b> nome, CPF ou e-mail de login, função e o registro de quem mudou a situação de cada ocorrência e de quem acessou dados de contato, mudou funções ou apagou registros, e quando. Esses dados servem só para controlar o acesso e saber quem fez cada ação.</li>
             <li><b>Registro do seu consentimento:</b> a data e a hora em que você aceitou esta política.</li>
-            <li><b>Proteção contra abuso:</b> para impedir envios em massa, guardamos por no máximo 1 dia um código embaralhado, com chave secreta, gerado a partir da conexão de quem registra ou consulta um protocolo. O endereço IP em si não é guardado, e o código é apagado automaticamente.</li>
+            <li><b>Proteção contra abuso:</b> para impedir envios em massa, guardamos por no máximo 1 dia um código embaralhado, com chave secreta, gerado a partir da conexão de quem registra ou consulta um protocolo. O endereço IP em si não é guardado por nós nessa tabela, e o código é apagado automaticamente.</li>
           </ul>
           <p>Não usamos ferramentas de estatística, propaganda ou rastreamento. A foto é reduzida no seu aparelho antes do envio, o que também remove informações escondidas no arquivo, como a localização GPS da câmera.</p>
         </S>
@@ -47,7 +47,7 @@ export default function Privacidade() {
         <S n="6" t="Onde os dados ficam e com quem compartilhamos">
           <ul>
             <li>As ocorrências, fotos e contatos ficam guardados no Supabase, em servidores localizados em São Paulo, no Brasil.</li>
-            <li>As páginas do site são entregues pelo GitHub Pages (com as fontes de letra do próprio site, sem serviços do Google) e o mapa e a lista de bairros e ruas usam serviços públicos do OpenStreetMap. Esses serviços recebem dados técnicos da conexão (como o endereço IP), mas não recebem os dados das ocorrências.</li>
+            <li>As páginas do site são entregues pelo GitHub Pages (com as fontes de letra do próprio site, sem serviços do Google) e o mapa e a lista de bairros e ruas usam serviços públicos do OpenStreetMap. Esses serviços recebem dados técnicos da conexão (como o endereço IP) e, se você usar a localização do celular para achar a rua, as coordenadas desse momento. Eles não recebem o texto, a foto nem os contatos das ocorrências. O Supabase, o GitHub e a Brevo também registram o endereço IP nos seus próprios registros técnicos, conforme as políticas deles.</li>
             <li>Se você informar um e-mail, ele é usado só para enviar o protocolo e os avisos sobre a sua ocorrência. O envio é feito pela Brevo, empresa francesa de envio de e-mails que guarda os dados em servidores na União Europeia, onde vale uma lei de proteção de dados equivalente à brasileira (LGPD, art. 33).</li>
             <li>Se for firmada uma parceria com a Prefeitura de Imperatriz, as ocorrências serão compartilhadas com ela e seus setores responsáveis (como Defesa Civil e Secretaria de Obras), para atender ao pedido.</li>
             <li>Com autoridades, quando a lei exigir.</li>

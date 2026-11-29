@@ -30,6 +30,7 @@ declare
   v_titulo text;
   v_texto text;
   v_html text;
+  v_teto int;
 begin
   select * into o from public.ocorrencias where id = p_id;
   if o.id is null or o.contato_email is null or o.contato_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then return; end if;
@@ -37,6 +38,15 @@ begin
   select decrypted_secret into v_chave from vault.decrypted_secrets where name = 'brevo_api_key' limit 1;
   select decrypted_secret into v_remetente from vault.decrypted_secrets where name = 'email_remetente' limit 1;
   if v_chave is null or v_remetente is null then return; end if;
+
+  -- Teto diário de e-mails (a Brevo grátis permite 300 por dia): confirmações até 150, atualizações até 250.
+  -- Assim um ataque de registros falsos não consome a cota das atualizações de quem já registrou.
+  v_teto := case when p_status = 'moderacao' then 150 else 250 end;
+  if (select count(*) from public.limites where chave = 'email_dia' and criado > now() - interval '1 day') >= v_teto then
+    raise warning 'Teto diário de e-mails atingido; aviso não enviado.';
+    return;
+  end if;
+  insert into public.limites (chave) values ('email_dia');
 
   v_site := 'https://imperatriz.voluen.com.br/';
   v_link := v_site || '#/acompanhar/' || o.protocolo;

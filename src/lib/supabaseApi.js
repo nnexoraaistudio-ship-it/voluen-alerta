@@ -188,5 +188,6 @@ export const supabaseApi = {
   async acharPorEmail(email) {
     return checar(await sb.from('perfis').select('id, nome, email, papel').ilike('email', email.trim().replace(/[%_\\]/g, '\\$&')).limit(1).maybeSingle())
   },
+  async listarAuditoria() { return checar(await sb.from('auditoria').select('id, quando, acao, alvo, papel').order('quando', { ascending: false }).limit(50)) },
   async mudarPapel(uid, papel) { checar(await sb.from('perfis').update({ papel }).eq('id', uid)) },
 }

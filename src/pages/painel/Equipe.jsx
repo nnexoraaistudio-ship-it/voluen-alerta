@@ -91,6 +91,23 @@ function Liberar({ aoLiberar }) {
   )
 }
 
+// Últimas ações sensíveis feitas por administradores e moderadores (quem viu contato, mudou papel, etc.).
+function Auditoria() {
+  const { dados, carregando, erro } = useCarregar(() => api.listarAuditoria(), [])
+  const NOMES = { ver_contato: 'Viu o contato de um morador', apagar_contato: 'Apagou um contato', remover_foto: 'Removeu uma foto', mudar_papel: 'Mudou uma função', criar_membro: 'Cadastrou uma pessoa', redefinir_senha: 'Redefiniu uma senha', apagar_ocorrencia: 'Apagou uma ocorrência' }
+  return (
+    <details className="card p-5">
+      <summary className="cursor-pointer font-semibold text-deep">Registro de ações sensíveis (últimas 50)</summary>
+      {carregando ? <Carregando /> : erro ? <p className="mt-3 text-sm text-slate-500">Registro indisponível (rode supabase/seguranca-2.sql).</p> : (
+        <ul className="mt-3 divide-y divide-slate-100 text-sm">
+          {(dados || []).length === 0 && <li className="py-2 text-slate-500">Nada registrado ainda.</li>}
+          {(dados || []).map((a) => <li key={a.id} className="py-2"><span className="font-semibold">{NOMES[a.acao] || a.acao}</span> <span className="text-slate-500">· {a.papel || 'sistema'} · {new Date(a.quando).toLocaleString('pt-BR')}</span></li>)}
+        </ul>
+      )}
+    </details>
+  )
+}
+
 export default function Equipe() {
   const { perfil } = usePainel()
   const { dados, carregando, erro, recarregar } = useCarregar(() => api.listarEquipe(), [])
@@ -136,6 +153,7 @@ export default function Equipe() {
         </div>
       )}
       {!MODO_DEMO && <Liberar aoLiberar={recarregar} />}
+      {!MODO_DEMO && <Auditoria />}
       <div className="card p-5 text-sm text-slate-600">
         <div className="font-semibold text-deep">Como incluir uma pessoa da prefeitura</div>
         <ol className="mt-2 list-decimal space-y-1 pl-5">
