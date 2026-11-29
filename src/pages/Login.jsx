@@ -97,7 +97,7 @@ export default function Login() {
       <Fundo />
       <div className="relative grid w-full max-w-5xl items-center gap-12 lg:grid-cols-[1fr_28rem]">
       <div className="hidden text-white lg:block">
-        <Link to="/" className="inline-block"><Logo claro /></Link>
+        <span className="inline-block"><Logo claro painel /></span>
         <div className="mt-12 text-xs font-semibold uppercase tracking-[.18em] text-accent">Painel de gestão</div>
         <h2 className="mt-3 max-w-md font-display text-4xl font-semibold leading-tight">Informação da rua para quem cuida da cidade.</h2>
         <ul className="mt-8 max-w-md space-y-4">
@@ -110,7 +110,7 @@ export default function Login() {
         </ul>
       </div>
       <div className="w-full max-w-md justify-self-center">
-        <Link to="/" className="mb-6 inline-block lg:hidden"><Logo claro /></Link>
+        <span className="mb-6 inline-block lg:hidden"><Logo claro painel /></span>
         <div className="rounded-3xl bg-white p-7 shadow-2xl">
           <h1 className="text-2xl font-semibold">Entrar no painel</h1>
           <p className="mt-1 text-sm text-slate-500">Área restrita à equipe da Prefeitura e da Voluen.</p>

@@ -1,14 +1,28 @@
+import { Link } from 'react-router-dom'
 import { CATEGORIAS, STATUS } from '../lib/constants'
 import { VoluenMarca, VoluenIcone } from './Marca'
 
 // Logo do produto: "Imperatriz em Alerta, por Voluen" (decidido em 23/11/2026).
-export function Logo({ claro = false }) {
+// painel = área da equipe: os logos ficam dentro do painel (não saem para o site do morador nem para voluen.com.br).
+export function Logo({ claro = false, painel = false }) {
+  if (painel) {
+    return (
+      <Link to="/painel" aria-label="Início do painel da equipe" className="flex items-center gap-2.5">
+        <VoluenIcone size={36} className="shrink-0" />
+        <span className="leading-tight">
+          <span className={`block font-display text-[16px] font-semibold ${claro ? 'text-white' : 'text-deep'}`}>Imperatriz em Alerta</span>
+          <span className={`flex items-center gap-1 text-[10.5px] font-medium ${claro ? 'text-white/70' : 'text-slate-500'}`}>por <VoluenMarca claro={claro} className="h-[11px] w-auto translate-y-[1px]" /></span>
+        </span>
+      </Link>
+    )
+  }
+  const site = { href: 'https://voluen.com.br', 'aria-label': 'Voluen, site institucional' }
   return (
     <span className="flex items-center gap-2.5">
-      <VoluenIcone size={36} className="shrink-0" />
+      <a {...site} className="shrink-0"><VoluenIcone size={36} className="shrink-0" /></a>
       <span className="leading-tight">
-        <span className={`block font-display text-[16px] font-semibold ${claro ? 'text-white' : 'text-deep'}`}>Imperatriz em Alerta</span>
-        <span className={`flex items-center gap-1 text-[10.5px] font-medium ${claro ? 'text-white/70' : 'text-slate-500'}`}>por <VoluenMarca claro={claro} className="h-[11px] w-auto translate-y-[1px]" /></span>
+        <Link to="/" aria-label="Imperatriz em Alerta, início" className={`block font-display text-[16px] font-semibold ${claro ? 'text-white' : 'text-deep'}`}>Imperatriz em Alerta</Link>
+        <a {...site} className={`flex items-center gap-1 text-[10.5px] font-medium ${claro ? 'text-white/70' : 'text-slate-500'}`}>por <VoluenMarca claro={claro} className="h-[11px] w-auto translate-y-[1px]" /></a>
       </span>
     </span>
   )
