@@ -95,7 +95,7 @@ export default function PainelLayout() {
       <div className="min-h-screen bg-mist lg:grid lg:grid-cols-[240px_1fr]">
         <aside className="no-print border-b border-slate-200 bg-white lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r">
           <div className="flex items-center justify-between gap-3 px-4 py-4 lg:block lg:px-5 lg:py-6">
-            <Logo />
+            <Logo painel />
             <button onClick={() => api.sair()} className="text-sm font-semibold text-slate-500 lg:hidden">Sair</button>
           </div>
           <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:px-3">
