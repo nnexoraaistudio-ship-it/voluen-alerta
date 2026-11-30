@@ -446,11 +446,11 @@ export async function gerarRelatorioPdf({ atual, anterior, emissor, hoje = new D
     F.traco(COR.linha, 0.2); doc.line(M, 285, M + LARG, 285)
     doc.addImage(logoCor, 'PNG', M, 287.5, 12.4, 3)
     F.fonte('Inter', 6.8, COR.fraco)
-    doc.text('Imperatriz em Alerta · Tecnologia e inteligência para resolver problemas reais. · Sem dados pessoais de moradores (LGPD)', M + 15, 290.2)
+    doc.text('Voluen Alerta · Tecnologia e inteligência para resolver problemas reais. · Sem dados pessoais de moradores (LGPD)', M + 15, 290.2)
     doc.text(`Página ${p} de ${total}`, M + LARG, 290.2, { align: 'right' })
   }
 
-  doc.setProperties({ title: `Relatório ${T.palavra} · Imperatriz em Alerta · ${tituloPeriodo}`, subject: 'Ocorrências de drenagem urbana', author: 'Voluen', creator: 'Imperatriz em Alerta, por Voluen' })
+  doc.setProperties({ title: `Relatório ${T.palavra} · Voluen Alerta · ${tituloPeriodo}`, subject: 'Ocorrências de drenagem urbana', author: 'Voluen', creator: 'Voluen Alerta' })
   return doc
 }
 

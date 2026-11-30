@@ -379,8 +379,8 @@ function Sucesso({ protocolo, novo }) {
   const [copiado, setCopiado] = useState(false)
   const copiar = () => navigator.clipboard?.writeText(protocolo).then(() => setCopiado(true), () => {})
   const enviarParaMim = () => compartilhar({
-    titulo: 'Imperatriz em Alerta',
-    texto: `Registrei um problema no Imperatriz em Alerta. Protocolo: ${protocolo}. Acompanhe em:`,
+    titulo: 'Voluen Alerta',
+    texto: `Registrei um problema no Voluen Alerta. Protocolo: ${protocolo}. Acompanhe em:`,
     url: `${enderecoSite()}#/acompanhar/${protocolo}`,
   })
   return (

@@ -102,7 +102,7 @@ export default function Acompanhar() {
                 <h3 className="mb-4 mt-8 text-sm font-semibold uppercase tracking-wider text-slate-500">Andamento</h3>
                 <Linha status={r.status} historico={r.historico} motivo={r.motivo_recusa} />
                 <div className="mt-6 border-t border-slate-100 pt-5">
-                  <button type="button" onClick={() => compartilhar({ titulo: 'Imperatriz em Alerta', texto: `Acompanhe a ocorrência ${r.protocolo} no Imperatriz em Alerta:`, url: `${enderecoSite()}#/acompanhar/${r.protocolo}` })} className="btn-ghost text-sm"><Icone.compartilhar /> Compartilhar no WhatsApp</button>
+                  <button type="button" onClick={() => compartilhar({ titulo: 'Voluen Alerta', texto: `Acompanhe a ocorrência ${r.protocolo} no Voluen Alerta:`, url: `${enderecoSite()}#/acompanhar/${r.protocolo}` })} className="btn-ghost text-sm"><Icone.compartilhar /> Compartilhar no WhatsApp</button>
                 </div>
               </div>
             </div>
