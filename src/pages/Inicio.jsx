@@ -9,7 +9,7 @@ import { FOTOS } from '../lib/fotos'
 import { compartilhar, enderecoSite } from '../lib/compartilhar'
 
 const chamarVizinhos = () => compartilhar({
-  titulo: 'Imperatriz em Alerta',
+  titulo: 'Voluen Alerta',
   texto: 'Viu alagamento, bueiro entupido ou riacho transbordando em Imperatriz? Avise por aqui, leva menos de 2 minutos:',
   url: enderecoSite(),
 })

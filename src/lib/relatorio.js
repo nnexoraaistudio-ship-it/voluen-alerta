@@ -161,8 +161,8 @@ export function resumoEmTexto(r, a) {
   const T = TIPOS[r.periodo.tipo]
   const partes = []
   const em = r.periodo.tipo === 'mes' ? `Em ${r.periodo.rotulo}` : r.periodo.tipo === 'ano' ? `Em ${r.periodo.rotulo}` : `No ${r.periodo.rotulo}`
-  if (!r.total) return `${em} não houve ocorrências registradas no Imperatriz em Alerta.`
-  partes.push(`${em}, o Imperatriz em Alerta recebeu ${numero(r.total)} ${r.total === 1 ? 'aviso' : 'avisos'} de moradores, dos quais ${numero(r.validas)} ${r.validas === 1 ? 'foi validado' : 'foram validados'} pela moderação.`)
+  if (!r.total) return `${em} não houve ocorrências registradas no Voluen Alerta.`
+  partes.push(`${em}, o Voluen Alerta recebeu ${numero(r.total)} ${r.total === 1 ? 'aviso' : 'avisos'} de moradores, dos quais ${numero(r.validas)} ${r.validas === 1 ? 'foi validado' : 'foram validados'} pela moderação.`)
   if (r.validas) partes.push(`${numero(r.resolvidas)} ${r.resolvidas === 1 ? 'está resolvida' : 'estão resolvidas'} (${porcento(r.taxaResolucao)}).`)
   if (r.horasAtendimento != null) partes.push(`O tempo médio entre o aviso e o início do atendimento foi de ${duracao(r.horasAtendimento)}${r.horasSolucao != null ? `, e até a solução, de ${duracao(r.horasSolucao)}` : ''}.`)
   if (r.bairros[0]) partes.push(`O bairro com mais ocorrências foi ${r.bairros[0].nome} (${numero(r.bairros[0].total)})${r.ruas[0] ? `, e a rua mais citada foi ${r.ruas[0].rua} (bairro ${r.ruas[0].bairro}, ${numero(r.ruas[0].total)})` : ''}.`)

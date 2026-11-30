@@ -1,5 +1,5 @@
 -- =====================================================================
--- Imperatriz em Alerta (plataforma Voluen Alerta) · avisos por e-mail para o morador
+-- Voluen Alerta (plataforma Voluen Alerta) · avisos por e-mail para o morador
 -- O morador que informar um e-mail recebe:
 --   * a confirmação do registro, com o número de protocolo;
 --   * um aviso a cada mudança de situação (aprovada, em análise, encaminhada, resolvida ou recusada).
@@ -76,7 +76,7 @@ begin
     || '<tr><td style="height:6px;background:#0B4DA2;background-image:linear-gradient(90deg,#0B4DA2,#2BB3E6);font-size:0;line-height:0">&nbsp;</td></tr>'
     || '<tr><td style="padding:22px 28px 16px;border-bottom:1px solid #EEF2F7">'
     ||   '<img src="' || v_site || 'email/voluen-logo.png" width="132" height="32" alt="Voluen" style="display:block;border:0;width:132px;height:auto">'
-    ||   '<div style="margin-top:10px;font-size:13px;color:#5A6B85"><b style="color:#0B4DA2">Imperatriz em Alerta</b> &middot; Imperatriz-MA</div>'
+    ||   '<div style="margin-top:10px;font-size:13px;color:#5A6B85"><b style="color:#0B4DA2">Voluen Alerta</b> &middot; Imperatriz-MA</div>'
     || '</td></tr>'
     || '<tr><td style="padding:24px 28px 8px">'
     ||   '<h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;color:#072B5A">' || html_seguro(v_titulo) || '</h1>'
@@ -101,14 +101,14 @@ begin
     ||   '<p style="margin:8px 0 0;font-size:12px;line-height:1.5;color:#7A8AA0">Você recebe este e-mail porque informou este endereço ao registrar o aviso. '
     ||   'Para não receber mais avisos ou pedir a exclusão dos seus dados, responda a este e-mail.</p>'
     || '</td></tr>'
-    || '<tr><td style="background:#072B5A;padding:14px 28px;font-size:12px;color:#B9C7DA">Imperatriz em Alerta, por <b style="color:#ffffff">Voluen</b> &middot; Tecnologia e inteligência para resolver problemas reais.</td></tr>'
+    || '<tr><td style="background:#072B5A;padding:14px 28px;font-size:12px;color:#B9C7DA"><b style="color:#ffffff">Voluen Alerta</b> &middot; Tecnologia e inteligência para resolver problemas reais.</td></tr>'
     || '</table></div>';
 
   perform net.http_post(
     url := 'https://api.brevo.com/v3/smtp/email',
     headers := jsonb_build_object('api-key', v_chave, 'content-type', 'application/json', 'accept', 'application/json'),
     body := jsonb_build_object(
-      'sender', jsonb_build_object('name', 'Imperatriz em Alerta · Voluen', 'email', v_remetente),
+      'sender', jsonb_build_object('name', 'Voluen Alerta · Voluen', 'email', v_remetente),
       'replyTo', jsonb_build_object('email', v_remetente),
       'to', jsonb_build_array(jsonb_build_object('email', o.contato_email)),
       'subject', v_titulo || ' · protocolo ' || o.protocolo,

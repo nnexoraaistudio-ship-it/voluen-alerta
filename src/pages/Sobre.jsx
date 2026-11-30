@@ -35,7 +35,7 @@ export default function Sobre() {
           <div className="eyebrow">Sobre</div>
           <h1 className="mt-2 text-3xl font-semibold sm:text-5xl">Um canal simples para avisar sobre alagamentos em {CIDADE}</h1>
           <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-slate-600">
-            O Imperatriz em Alerta reúne, num só lugar, os avisos de moradores sobre ruas alagadas, bueiros entupidos e riachos transbordando. Cada aviso vira uma informação organizada, com local, foto e andamento, que ajuda a cidade a entender onde estão os problemas e a agir antes.
+            O Voluen Alerta reúne, num só lugar, os avisos de moradores sobre ruas alagadas, bueiros entupidos e riachos transbordando. Cada aviso vira uma informação organizada, com local, foto e andamento, que ajuda a cidade a entender onde estão os problemas e a agir antes. O foco, no momento, é Imperatriz, mas a plataforma pode ser levada a outras regiões, conforme a necessidade de cada uma.
           </p>
           <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900">
             Este site está em fase de testes e ainda não é um canal oficial da Prefeitura de Imperatriz. Em emergência, ligue para a <b>Defesa Civil ({TEL_DEFESA_CIVIL})</b> ou o <b>Corpo de Bombeiros ({TEL_BOMBEIROS})</b>.
@@ -73,7 +73,7 @@ export default function Sobre() {
           <div className="card overflow-hidden">
             <div className="grid gap-6 p-6 sm:grid-cols-[auto_1fr] sm:items-center sm:p-8">
               <VoluenMarca className="h-9 w-auto" />
-              <p className="text-[15px] leading-relaxed text-slate-600">A Voluen é uma empresa brasileira de tecnologia. Desenvolvemos soluções inteligentes para resolver problemas reais, e começamos pelas cidades. O Imperatriz em Alerta é o nosso primeiro produto.</p>
+              <p className="text-[15px] leading-relaxed text-slate-600">A Voluen é uma empresa brasileira de tecnologia. Desenvolvemos soluções inteligentes para resolver problemas reais, e começamos pelas cidades. O Voluen Alerta é o nosso primeiro produto.</p>
             </div>
             <div className="border-t border-slate-100 bg-mist px-6 py-5 sm:px-8">
               <div className="text-xs font-semibold uppercase tracking-[.12em] text-slate-500">Nossa missão</div>

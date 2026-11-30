@@ -81,7 +81,7 @@ export default function Relatorio() {
     <div className="mx-auto max-w-4xl space-y-5">
       <div className="space-y-3">
         <div>
-          <div className="text-xs font-semibold uppercase tracking-[.14em] text-brand">Relatório {T.palavra} · Imperatriz em Alerta</div>
+          <div className="text-xs font-semibold uppercase tracking-[.14em] text-brand">Relatório {T.palavra} · Voluen Alerta</div>
           <h1 className="mt-1 text-2xl font-semibold">{titulo}{p.detalhe && <span className="ml-2 text-base font-medium text-slate-500">({p.detalhe})</span>}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">

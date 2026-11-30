@@ -41,9 +41,9 @@ export default function PainelLayout() {
   }, [dados.dados]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    const base = 'Painel · Imperatriz em Alerta'
+    const base = 'Painel · Voluen Alerta'
     document.title = novas > 0 ? `(${novas}) ${base}` : base
-    return () => { document.title = 'Imperatriz em Alerta' }
+    return () => { document.title = 'Voluen Alerta' }
   }, [novas])
 
   function mudarSom() {
