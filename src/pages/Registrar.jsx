@@ -113,8 +113,8 @@ export default function Registrar() {
     // Alguns celulares Android mandam o tipo vazio: só recusa o que claramente não é imagem.
     if (f.type && !f.type.startsWith('image/')) { setErro('Escolha um arquivo de imagem.'); return }
     setErro('')
-    try { setFoto(await comprimirFoto(f)) } catch {
-      setErro('Não conseguimos usar essa foto. Tente tirar a foto de novo pela câmera, ou toque em “Pular” e envie a ocorrência sem foto.')
+    try { setFoto(await comprimirFoto(f)) } catch (err) {
+      setErro('Não conseguimos usar essa foto. Tente tirar a foto de novo pela câmera, ou toque em “Pular” e envie a ocorrência sem foto.' + (err?.detalhe ? ` (Detalhe técnico: ${err.detalhe})` : ''))
     } finally { e.target.value = '' }
   }
 
