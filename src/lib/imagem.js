@@ -22,10 +22,17 @@ function imgDe(src, liberar) {
   })
 }
 
-// Tenta 4 caminhos para abrir a foto e anota por que cada um falhou.
+// Abre a foto por vários caminhos e anota por que cada um falhou:
+// 1) normal, 2) já reduzida na decodificação (fotos de 50 a 200 MP estouram a memória), 3) HEIC/HEIF convertido para JPEG.
 async function carregar(arquivo, motivos) {
   if (typeof createImageBitmap === 'function') {
-    for (const opcoes of [{ imageOrientation: 'from-image' }, undefined]) {
+    const tentativas = [
+      { imageOrientation: 'from-image' }, undefined,
+      // Fotos enormes: o navegador decodifica já em tamanho menor (resizeWidth mantém a proporção).
+      { imageOrientation: 'from-image', resizeWidth: 2000, resizeQuality: 'medium' },
+      { imageOrientation: 'from-image', resizeWidth: 1200, resizeQuality: 'low' },
+    ]
+    for (const opcoes of tentativas) {
       try {
         const b = await createImageBitmap(arquivo, opcoes)
         return { fonte: b, largura: b.width, altura: b.height, liberar: () => b.close?.() }
@@ -40,6 +47,17 @@ async function carregar(arquivo, motivos) {
   if (dados) {
     try { return await imgDe(dados, () => {}) } catch (e) { motivos.push('data-url:' + msg(e)) }
   } else motivos.push('leitura-falhou')
+  // Último recurso: HEIC/HEIF ("foto de alta eficiência" de alguns celulares). Biblioteca carregada só se precisar.
+  try {
+    const { heicTo } = await import('heic-to/csp')
+    const jpeg = await heicTo({ blob: arquivo, type: 'image/jpeg', quality: 0.85 })
+    const url = URL.createObjectURL(jpeg)
+    try { return await imgDe(url, () => URL.revokeObjectURL(url)) } catch (e) {
+      URL.revokeObjectURL(url)
+      const b = await createImageBitmap(jpeg, { resizeWidth: 2000 })
+      return { fonte: b, largura: b.width, altura: b.height, liberar: () => b.close?.() }
+    }
+  } catch (e) { motivos.push('heic:' + msg(e)) }
   return null
 }
 
