@@ -12,7 +12,7 @@ const CHAVE_VOLTA = 'voluen-login-volta'
 const BUCKET = 'fotos'
 const urlFoto = (path) => (path ? sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl : null)
 const comFoto = (o) => ({ ...o, foto_url: urlFoto(o.foto_path) })
-const COLUNAS_EQUIPE = 'id, protocolo, categoria, bairro, rua, referencia, lat, lng, descricao, foto_path, status, motivo_recusa, consentimento_em, created_at, resolvida_em, tem_contato'
+const COLUNAS_EQUIPE = 'id, protocolo, categoria, bairro, rua, referencia, lat, lng, descricao, foto_path, status, motivo_recusa, consentimento_em, created_at, resolvida_em, tem_contato, teste, teste_em'
 const checar = ({ data, error }) => { if (error) throw new Error(error.message); return data }
 
 let perfil = null
@@ -177,6 +177,13 @@ export const supabaseApi = {
     const { data } = await sb.from('ocorrencias').select('foto_path').eq('id', id).single()
     if (data?.foto_path) checar(await sb.storage.from(BUCKET).remove([data.foto_path]))
     checar(await sb.rpc('remover_foto', { p_id: id }))
+  },
+  async marcarTeste(ids, teste) { return checar(await sb.rpc('marcar_teste', { p_ids: ids, p_teste: teste })) },
+  async excluirTestes(ids) {
+    const r = checar(await sb.rpc('excluir_testes', { p_ids: ids }))
+    const fotos = r?.fotos || []
+    if (fotos.length) { try { checar(await sb.storage.from(BUCKET).remove(fotos)) } catch { /* registros já excluídos; fotos soltas podem ser limpas depois */ } }
+    return ids.length
   },
   async verContato(id) { return checar(await sb.rpc('ver_contato', { p_id: id })) },
   async apagarContato(id) { checar(await sb.rpc('apagar_contato', { p_id: id })) },

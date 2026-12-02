@@ -14,6 +14,7 @@ import Moderacao from './pages/painel/Moderacao'
 import Ocorrencias from './pages/painel/Ocorrencias'
 import Relatorio from './pages/painel/Relatorio'
 import Equipe from './pages/painel/Equipe'
+import Testes from './pages/painel/Testes'
 import FaixaDemo from './components/FaixaDemo'
 
 // HashRouter (endereços com #) funciona no GitHub Pages sem configuração extra.
@@ -39,6 +40,7 @@ export default function App() {
           <Route path="moderacao" element={<Moderacao />} />
           <Route path="ocorrencias" element={<Ocorrencias />} />
           <Route path="relatorio" element={<Relatorio />} />
+          <Route path="testes" element={<Testes />} />
           <Route path="equipe" element={<Equipe />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

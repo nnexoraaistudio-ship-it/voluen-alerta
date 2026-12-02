@@ -80,18 +80,22 @@ export default function PainelLayout() {
 
   if (perfil.trocar_senha) return <TrocarSenha perfil={perfil} />
 
-  const lista = dados.dados || []
+  // Testes ficam fora de tudo (números, mapas, relatórios); só aparecem na aba Testes.
+  const todas = dados.dados || []
+  const lista = todas.filter((o) => !o.teste)
+  const testes = todas.filter((o) => o.teste)
   const pend = lista.filter((o) => o.status === 'moderacao').length
   const links = [
     { to: '/painel', nome: 'Visão geral', fim: true },
     { to: '/painel/moderacao', nome: 'Moderação', badge: pend },
     { to: '/painel/ocorrencias', nome: 'Ocorrências' },
     { to: '/painel/relatorio', nome: 'Relatórios' },
+    ...(pode.marcarTeste(perfil.papel) ? [{ to: '/painel/testes', nome: 'Testes', badge: 0, fino: testes.length }] : []),
     ...(pode.equipe(perfil.papel) ? [{ to: '/painel/equipe', nome: 'Equipe' }] : []),
   ]
 
   return (
-    <PainelCtx.Provider value={{ perfil, lista, ...dados, abrir: setAberto }}>
+    <PainelCtx.Provider value={{ perfil, lista, todas, testes, ...dados, abrir: setAberto }}>
       <div className="min-h-screen bg-mist lg:grid lg:grid-cols-[240px_1fr]">
         <aside className="no-print border-b border-slate-200 bg-white lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r">
           <div className="flex items-center justify-between gap-3 px-4 py-4 lg:block lg:px-5 lg:py-6">
@@ -101,7 +105,7 @@ export default function PainelLayout() {
           <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:px-3">
             {links.map((l) => (
               <NavLink key={l.to} to={l.to} end={l.fim} className={({ isActive }) => `flex items-center justify-between gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-semibold ${isActive ? 'bg-brand-50 text-brand' : 'text-slate-600 hover:bg-slate-50'}`}>
-                {l.nome}{l.badge > 0 && <span className="rounded-full bg-amber-100 px-2 text-xs font-bold text-amber-800">{l.badge}</span>}
+                {l.nome}{l.fino > 0 && <span className="text-xs font-semibold text-slate-400">{l.fino}</span>}{l.badge > 0 && <span className="rounded-full bg-amber-100 px-2 text-xs font-bold text-amber-800">{l.badge}</span>}
               </NavLink>
             ))}
           </nav>
