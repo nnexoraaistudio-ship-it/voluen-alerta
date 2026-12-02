@@ -19,7 +19,7 @@ export function Logo({ claro = false, painel = false }) {
   const site = { href: 'https://voluen.com.br', 'aria-label': 'Voluen, site institucional' }
   return (
     <span className="flex items-center gap-2.5">
-      <a {...site} className="shrink-0"><VoluenIcone size={36} className="shrink-0" /></a>
+      <Link to="/" aria-label="Voluen Alerta, início" className="shrink-0"><VoluenIcone size={36} className="shrink-0" /></Link>
       <span className="leading-tight">
         <Link to="/" aria-label="Voluen Alerta, início" className={`block font-display text-[16px] font-semibold ${claro ? 'text-white' : 'text-deep'}`}>Voluen Alerta</Link>
         <a {...site} className={`flex items-center gap-1 text-[10.5px] font-medium ${claro ? 'text-white/70' : 'text-slate-500'}`}>por <VoluenMarca claro={claro} className="h-[11px] w-auto translate-y-[1px]" /></a>
