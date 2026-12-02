@@ -33,3 +33,8 @@
   .no-print { display: none !important; }
   body { background: #fff; }
 }
+
+/* Faixa permanente da demonstração: o topo do site e o menu lateral do painel descem a altura dela. */
+.demo-on header.sticky { top: var(--faixa-h, 0px); }
+.demo-on aside.lg\:sticky { top: var(--faixa-h, 0px) !important; height: calc(100vh - var(--faixa-h, 0px)) !important; }
+@media print { .demo-on header.sticky { position: static; } }

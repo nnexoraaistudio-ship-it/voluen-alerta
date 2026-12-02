@@ -4,6 +4,7 @@
 import { jsPDF } from 'jspdf'
 import { STATUS } from './constants'
 import { marcaSvg } from '../components/Marca'
+import { MODO_DEMO, TEXTO_FAIXA_DEMO } from '../config'
 import { TIPOS, numero, porcento, duracao, variacao, variacaoPontos, resumoEmTexto } from './relatorio'
 
 const COR = {
@@ -209,6 +210,10 @@ export async function gerarRelatorioPdf({ atual, anterior, emissor, hoje = new D
   F.fonte('Outfit', 13, '#BFE6F7'); doc.text(tituloPeriodo, M, 45)
   F.fonte('Inter', 7.8, '#C9D6E8')
   doc.text(`Drenagem urbana · Imperatriz-MA · Emitido em ${dataBR(hoje)} às ${horaBR(hoje)}`, M, 51)
+  if (MODO_DEMO) { // faixa de identificação na capa
+    F.cheio('#FCD34D'); doc.rect(M, 60, LARG, 6.4, 'F')
+    F.fonte('InterBold', 6.6, '#0F172A'); doc.text(TEXTO_FAIXA_DEMO, M + LARG / 2, 64.2, { align: 'center' })
+  }
   y = 68
 
   tituloSecao('Resumo do período')
@@ -448,14 +453,24 @@ export async function gerarRelatorioPdf({ atual, anterior, emissor, hoje = new D
     F.fonte('Inter', 6.8, COR.fraco)
     doc.text('Voluen Alerta · Tecnologia e inteligência para resolver problemas reais. · Sem dados pessoais de moradores (LGPD)', M + 15, 290.2)
     doc.text(`Página ${p} de ${total}`, M + LARG, 290.2, { align: 'right' })
+    if (MODO_DEMO) {
+      // Identificação em toda página: faixa no rodapé e marca d'água diagonal.
+      F.cheio('#FCD34D'); doc.rect(0, 292.2, 210, 4.8, 'F')
+      F.fonte('InterBold', 5.8, '#0F172A'); doc.text(TEXTO_FAIXA_DEMO, 105, 295.6, { align: 'center' })
+      doc.saveGraphicsState()
+      doc.setGState(new doc.GState({ opacity: 0.1 }))
+      F.fonte('OutfitBold', 58, '#072B5A'); doc.text('DEMONSTRAÇÃO', 105, 165, { align: 'center', angle: 38 })
+      F.fonte('OutfitBold', 30, '#072B5A'); doc.text('DADOS FICTÍCIOS', 105, 190, { align: 'center', angle: 38 })
+      doc.restoreGraphicsState()
+    }
   }
 
-  doc.setProperties({ title: `Relatório ${T.palavra} · Voluen Alerta · ${tituloPeriodo}`, subject: 'Ocorrências de drenagem urbana', author: 'Voluen', creator: 'Voluen Alerta' })
+  doc.setProperties({ title: `${MODO_DEMO ? 'DEMONSTRAÇÃO · ' : ''}Relatório ${T.palavra} · Voluen Alerta · ${tituloPeriodo}`, subject: MODO_DEMO ? 'DADOS FICTÍCIOS · ambiente de demonstração' : 'Ocorrências de drenagem urbana', author: 'Voluen', creator: 'Voluen Alerta' })
   return doc
 }
 
 export function nomeDoArquivo(p) {
   const base = p.tipo === 'mes' ? `${p.ano}-${String(p.inicio.getMonth() + 1).padStart(2, '0')}`
     : p.tipo === 'ano' ? `${p.ano}` : `${p.ano}-${p.indice + 1}${p.tipo === 'trimestre' ? 'T' : 'S'}`
-  return `relatorio-${TIPOS[p.tipo].palavra}-voluen-alerta-${base}.pdf`
+  return `${MODO_DEMO ? 'DEMO-' : ''}relatorio-${TIPOS[p.tipo].palavra}-voluen-alerta-${base}.pdf`
 }

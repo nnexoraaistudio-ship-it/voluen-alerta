@@ -14,10 +14,13 @@ import Moderacao from './pages/painel/Moderacao'
 import Ocorrencias from './pages/painel/Ocorrencias'
 import Relatorio from './pages/painel/Relatorio'
 import Equipe from './pages/painel/Equipe'
+import FaixaDemo from './components/FaixaDemo'
 
 // HashRouter (endereços com #) funciona no GitHub Pages sem configuração extra.
 export default function App() {
   return (
+    <>
+    <FaixaDemo />
     <HashRouter>
       <Routes>
         <Route element={<Layout />}>
@@ -41,5 +44,6 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </HashRouter>
+    </>
   )
 }

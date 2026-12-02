@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Logo, Icone } from './ui'
 import { VoluenMarca } from './Marca'
-import { MODO_DEMO, CONTATO_EMAIL } from '../config'
+import { CONTATO_EMAIL } from '../config'
 import { useSessao } from '../lib/hooks'
 import { useProvedores } from './EntrarSocial'
 
@@ -127,7 +127,6 @@ export default function Layout() {
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   return (
     <div className="flex min-h-screen flex-col">
-      {MODO_DEMO && <div className="bg-amber-100 px-4 py-1.5 text-center text-xs font-medium text-amber-900 no-print">Modo demonstração: os dados são de exemplo e ficam só neste navegador. Nada é enviado à prefeitura.</div>}
       <Topo />
       <main className="flex-1"><Outlet /></main>
       <Rodape />
