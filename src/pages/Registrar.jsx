@@ -110,9 +110,12 @@ export default function Registrar() {
   async function escolherFoto(e) {
     const f = e.target.files?.[0]
     if (!f) return
-    if (!f.type.startsWith('image/')) { setErro('Escolha um arquivo de imagem.'); return }
+    // Alguns celulares Android mandam o tipo vazio: só recusa o que claramente não é imagem.
+    if (f.type && !f.type.startsWith('image/')) { setErro('Escolha um arquivo de imagem.'); return }
     setErro('')
-    try { setFoto(await comprimirFoto(f)) } catch { setErro('Não conseguimos ler essa foto. Tente outra.') }
+    try { setFoto(await comprimirFoto(f)) } catch {
+      setErro('Não conseguimos usar essa foto. Tente tirar a foto de novo pela câmera, ou toque em “Pular” e envie a ocorrência sem foto.')
+    } finally { e.target.value = '' }
   }
 
   // Preenche bairro e rua a partir do ponto (sem apagar o que a pessoa já digitou por cima).
