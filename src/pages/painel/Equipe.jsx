@@ -108,7 +108,7 @@ function CaixaSimulada() {
 // Últimas ações sensíveis feitas por administradores e moderadores (quem viu contato, mudou papel, etc.).
 function Auditoria() {
   const { dados, carregando, erro } = useCarregar(() => api.listarAuditoria(), [])
-  const NOMES = { ver_contato: 'Viu o contato de um morador', apagar_contato: 'Apagou um contato', remover_foto: 'Removeu uma foto', mudar_papel: 'Mudou uma função', criar_membro: 'Cadastrou uma pessoa', redefinir_senha: 'Redefiniu uma senha', apagar_ocorrencia: 'Apagou uma ocorrência' }
+  const NOMES = { ver_contato: 'Viu o contato de um morador', apagar_contato: 'Apagou um contato', remover_foto: 'Removeu uma foto', mudar_papel: 'Mudou uma função', criar_membro: 'Cadastrou uma pessoa', redefinir_senha: 'Redefiniu uma senha', apagar_ocorrencia: 'Apagou uma ocorrência', marcar_teste: 'Marcou ocorrência como teste', desmarcar_teste: 'Desmarcou ocorrência de teste' }
   return (
     <details className="card p-5">
       <summary className="cursor-pointer font-semibold text-deep">Registro de ações sensíveis (últimas 50)</summary>

@@ -100,6 +100,18 @@ export const demoApi = {
     exigir(['admin', 'moderador', 'prefeitura'], 'Entre no painel para ver as ocorrências.')
     return ler().ocorrencias.map(({ contato_nome, contato_telefone, contato_email, ...o }) => ({ ...o, tem_contato: !!(contato_nome || contato_telefone || contato_email) }))
   },
+  async marcarTeste(ids, teste) {
+    exigir(['admin', 'moderador'], 'Somente administradores e moderação marcam testes.')
+    const s = ler(); let n = 0
+    s.ocorrencias.forEach((o) => { if (ids.includes(o.id) && !!o.teste !== teste) { o.teste = teste; auditar(s, teste ? 'marcar_teste' : 'desmarcar_teste', o.protocolo); n++ } })
+    salvar(s); return n
+  },
+  async excluirTestes(ids) {
+    exigir(['admin'], 'Somente administradores excluem de vez.')
+    const s = ler(); const q = new Set(ids)
+    s.ocorrencias = s.ocorrencias.filter((o) => { const sai = q.has(o.id) && o.teste; if (sai) auditar(s, 'apagar_ocorrencia', o.protocolo); return !sai })
+    salvar(s); return ids.length
+  },
   async verContato(id) {
     exigir(['admin'], 'Somente administradores veem os dados de contato.')
     const s = ler()

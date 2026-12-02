@@ -8,8 +8,8 @@ import { usePainel } from './contexto'
 import { MODO_DEMO } from '../../config'
 
 export default function Detalhe({ id, fechar }) {
-  const { lista, perfil, recarregar } = usePainel()
-  const o = lista.find((x) => x.id === id)
+  const { todas, perfil, recarregar } = usePainel()
+  const o = todas.find((x) => x.id === id)
   const [hist, setHist] = useState([])
   const [novo, setNovo] = useState('')
   const [msg, setMsg] = useState('')
@@ -86,6 +86,15 @@ export default function Detalhe({ id, fechar }) {
               <label className="label mt-3" htmlFor="nm">Recado para o morador (opcional)</label>
               <textarea id="nm" className="input min-h-[80px]" value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={1000} placeholder="Ex.: equipe enviada para limpeza do bueiro amanhã pela manhã." />
               <button disabled={ocupado || (novo === o.status && !msg.trim())} onClick={() => fazer(() => api.mudarStatus(o.id, novo, msg), 'Atualização salva. O morador já vê no protocolo.')} className="btn-brand mt-3">Salvar atualização</button>
+            </div>
+          )}
+
+          {pode.marcarTeste(perfil.papel) && (
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm">
+              {o.teste
+                ? <><b>Marcada como teste.</b> Não aparece no site, nos números nem nos relatórios.
+                    <button disabled={ocupado} onClick={() => fazer(() => api.marcarTeste([o.id], false), 'Marca de teste removida. A ocorrência voltou a valer.')} className="ml-2 font-semibold text-brand">Desmarcar teste</button></>
+                : <button disabled={ocupado} onClick={() => { if (window.confirm('Marcar esta ocorrência como teste? Ela some do site, dos números e dos relatórios. Dá para desfazer na aba Testes.')) fazer(() => api.marcarTeste([o.id], true), 'Marcada como teste e escondida do site.') }} className="font-semibold text-amber-900">Marcar como teste (esconder do site)</button>}
             </div>
           )}
 

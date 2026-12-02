@@ -39,6 +39,8 @@ export const pode = {
   moderar: (p) => p === 'moderador' || p === 'admin',
   atualizar: (p) => p === 'prefeitura' || p === 'admin',
   equipe: (p) => p === 'admin',
+  marcarTeste: (p) => p === 'moderador' || p === 'admin',
+  excluirTeste: (p) => p === 'admin',
 }
 
 // Lista de bairros de Imperatriz. Pode ser ampliada; o morador também pode digitar outro.
