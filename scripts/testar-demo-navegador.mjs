@@ -4,7 +4,7 @@
 import { createRequire } from 'node:module'
 import http from 'node:http'
 import { readFileSync, existsSync, mkdirSync, writeFileSync, statSync } from 'node:fs'
-import { join, extname, resolve } from 'node:path'
+import { join, extname, resolve, normalize, sep } from 'node:path'
 import { execSync } from 'node:child_process'
 const require = createRequire(import.meta.url)
 const { chromium } = require('playwright')
@@ -15,7 +15,9 @@ mkdirSync(SAIDA, { recursive: true })
 const FAIXA = 'AMBIENTE DE DEMONSTRAÇÃO — DADOS FICTÍCIOS — SEM VÍNCULO OFICIAL COM A PREFEITURA.'
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.woff': 'font/woff', '.jpg': 'image/jpeg', '.txt': 'text/plain' }
 const srv = http.createServer((q, r) => {
-  let f = join(DIST, decodeURIComponent(q.url.split('?')[0])); if (!existsSync(f) || statSync(f).isDirectory()) f = join(DIST, 'index.html')
+  // Só serve arquivos de dentro da pasta do build (bloqueia ../ e caminhos absolutos).
+  let f = resolve(DIST, '.' + sep + normalize(decodeURIComponent(q.url.split('?')[0])).replace(/^([/\\]|\.\.)+/, ''))
+  if (!f.startsWith(DIST + sep) || !existsSync(f) || statSync(f).isDirectory()) f = join(DIST, 'index.html')
   r.writeHead(200, { 'content-type': TIPOS[extname(f)] || 'application/octet-stream' }); r.end(readFileSync(f))
 }).listen(0)
 const URL_BASE = `http://localhost:${srv.address().port}/`
