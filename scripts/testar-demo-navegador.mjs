@@ -3,8 +3,8 @@
 // Serve o build localmente, bloqueia toda a rede que não seja local e registra tudo o que o site tentou acessar.
 import { createRequire } from 'node:module'
 import http from 'node:http'
-import { readFileSync, existsSync, mkdirSync, writeFileSync, statSync } from 'node:fs'
-import { join, extname, resolve, normalize, sep } from 'node:path'
+import { readFileSync, readdirSync, mkdirSync, writeFileSync, statSync } from 'node:fs'
+import { join, extname, resolve, relative, sep } from 'node:path'
 import { execSync } from 'node:child_process'
 const require = createRequire(import.meta.url)
 const { chromium } = require('playwright')
@@ -14,11 +14,12 @@ const SAIDA = resolve(process.argv[3] || '/tmp/testes-demo')
 mkdirSync(SAIDA, { recursive: true })
 const FAIXA = 'AMBIENTE DE DEMONSTRAÇÃO — DADOS FICTÍCIOS — SEM VÍNCULO OFICIAL COM A PREFEITURA.'
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.woff': 'font/woff', '.jpg': 'image/jpeg', '.txt': 'text/plain' }
+// Servidor local: só entrega arquivos que existem na lista feita no início (a URL pedida só serve de chave).
+const listar = (d) => readdirSync(d).flatMap((n) => { const c = join(d, n); return statSync(c).isDirectory() ? listar(c) : [c] })
+const ARQUIVOS = new Map(listar(DIST).map((c) => ['/' + relative(DIST, c).split(sep).join('/'), c]))
 const srv = http.createServer((q, r) => {
-  // Só serve arquivos de dentro da pasta do build (bloqueia ../ e caminhos absolutos).
-  let f = resolve(DIST, '.' + sep + normalize(decodeURIComponent(q.url.split('?')[0])).replace(/^([/\\]|\.\.)+/, ''))
-  if (!f.startsWith(DIST + sep) || !existsSync(f) || statSync(f).isDirectory()) f = join(DIST, 'index.html')
-  r.writeHead(200, { 'content-type': TIPOS[extname(f)] || 'application/octet-stream' }); r.end(readFileSync(f))
+  const pedido = ARQUIVOS.get(decodeURIComponent(q.url.split('?')[0])) || ARQUIVOS.get('/index.html')
+  r.writeHead(200, { 'content-type': TIPOS[extname(pedido)] || 'application/octet-stream' }); r.end(readFileSync(pedido))
 }).listen(0)
 const URL_BASE = `http://localhost:${srv.address().port}/`
 
