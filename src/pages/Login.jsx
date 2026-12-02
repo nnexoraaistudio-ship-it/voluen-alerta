@@ -116,7 +116,7 @@ export default function Login() {
           <p className="mt-1 text-sm text-slate-500">Área restrita à equipe da Prefeitura e da Voluen.</p>
           {MODO_DEMO ? (
             <div className="mt-6 space-y-2">
-              <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Modo demonstração: escolha um perfil para ver o painel como ele aparece para cada pessoa da equipe.</p>
+              <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Escolha um perfil para ver o painel como ele aparece para cada pessoa da equipe. Os perfis são simulados: as permissões reproduzem o comportamento esperado da versão real apenas para demonstração e não são um mecanismo de segurança.</p>
               {api.equipeDemo.map((u) => (
                 <button key={u.id} onClick={() => entrar(null, u.email)} className="flex w-full items-center justify-between rounded-2xl border border-slate-200 p-4 text-left hover:border-brand hover:bg-brand-50">
                   <span><span className="block font-semibold">{PAPEIS[u.papel].nome}</span><span className="block text-xs text-slate-500">{PAPEIS[u.papel].desc}</span></span>

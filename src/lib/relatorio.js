@@ -2,6 +2,7 @@
 // Tudo aqui trabalha só com dados agregados: nada de nome, telefone, e-mail,
 // descrição escrita pelo morador ou protocolo (LGPD).
 import { CATEGORIAS, MOTIVOS_RECUSA } from './constants'
+import { aprovada, aberta } from './conceitos'
 
 export const TIPOS = {
   mes: { nome: 'Mensal', meses: 1, palavra: 'mensal', anteriorNome: 'mês anterior' },
@@ -66,7 +67,7 @@ export function calcular(lista, historico, p, hoje = new Date()) {
   const doPeriodo = lista.filter((o) => dentro(o.created_at, p))
   const porStatus = { moderacao: 0, recebida: 0, em_analise: 0, encaminhada: 0, resolvida: 0, recusada: 0 }
   doPeriodo.forEach((o) => { porStatus[o.status] = (porStatus[o.status] || 0) + 1 })
-  const validas = doPeriodo.filter((o) => !['recusada', 'moderacao'].includes(o.status))
+  const validas = doPeriodo.filter(aprovada) // aprovadas: ver src/lib/conceitos.js
   const resolvidas = validas.filter((o) => o.status === 'resolvida')
 
   // Primeira vez que cada ocorrência entrou em atendimento (em análise, encaminhada ou resolvida).
@@ -102,7 +103,7 @@ export function calcular(lista, historico, p, hoje = new Date()) {
     const m = MOTIVOS_RECUSA.find((x) => x === o.motivo_recusa) ? o.motivo_recusa.split(':')[0].replace(/\.$/, '') : 'Outro motivo'
     motivosM[m] = (motivosM[m] || 0) + 1
   })
-  const emAbertoHa7 = lista.filter((o) => ['recebida', 'em_analise', 'encaminhada'].includes(o.status) && (hoje - new Date(o.created_at)) > 7 * 24 * HORA).length
+  const emAbertoHa7 = lista.filter((o) => aberta(o) && (hoje - new Date(o.created_at)) > 7 * 24 * HORA).length
 
   return {
     periodo: p,
@@ -168,9 +169,9 @@ export function resumoEmTexto(r, a) {
   if (r.bairros[0]) partes.push(`O bairro com mais ocorrências foi ${r.bairros[0].nome} (${numero(r.bairros[0].total)})${r.ruas[0] ? `, e a rua mais citada foi ${r.ruas[0].rua} (bairro ${r.ruas[0].bairro}, ${numero(r.ruas[0].total)})` : ''}.`)
   if (a && a.total) {
     const v = variacao(r.validas, a.validas)
-    if (v.sentido === 'sobe') partes.push(`Em relação ao ${T.anteriorNome}, as ocorrências válidas aumentaram ${v.texto.replace('+', '')}.`)
-    else if (v.sentido === 'desce') partes.push(`Em relação ao ${T.anteriorNome}, as ocorrências válidas caíram ${v.texto.replace('−', '')}.`)
-    else if (v.sentido === 'igual') partes.push(`O número de ocorrências válidas ficou igual ao do ${T.anteriorNome}.`)
+    if (v.sentido === 'sobe') partes.push(`Em relação ao ${T.anteriorNome}, as ocorrências aprovadas aumentaram ${v.texto.replace('+', '')}.`)
+    else if (v.sentido === 'desce') partes.push(`Em relação ao ${T.anteriorNome}, as ocorrências aprovadas caíram ${v.texto.replace('−', '')}.`)
+    else if (v.sentido === 'igual') partes.push(`O número de ocorrências aprovadas ficou igual ao do ${T.anteriorNome}.`)
   }
   if (r.recusadas) partes.push(`${numero(r.recusadas)} ${r.recusadas === 1 ? 'aviso foi recusado' : 'avisos foram recusados'} na moderação.`)
   return partes.join(' ')

@@ -10,6 +10,7 @@ import { lerProtocolos, esquecerProtocolo } from '../lib/meusProtocolos'
 import { useSessao } from '../lib/hooks'
 import { MinhasOcorrencias } from './Conta'
 import { useProvedores } from '../components/EntrarSocial'
+import { MODO_DEMO } from '../config'
 
 function DaConta() {
   const { perfil } = useSessao()
@@ -77,14 +78,14 @@ export default function Acompanhar() {
         <p className="mt-2 text-slate-600">Digite o número recebido no fim do registro para ver a situação e cada etapa do atendimento.</p>
         <form onSubmit={buscar} className="mt-6 flex flex-col gap-2 sm:flex-row">
           <label htmlFor="prot" className="sr-only">Número do protocolo</label>
-          <input id="prot" className="input font-mono uppercase" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Ex.: VA-2026-01180-4F2A9C1B" />
+          <input id="prot" className="input font-mono uppercase" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder={MODO_DEMO ? 'Ex.: DEMO-2026-00042' : 'Ex.: VA-2026-01180-4F2A9C1B'} />
           <button className="btn-brand shrink-0 px-6"><Icone.busca /> Consultar</button>
         </form>
 
         <div className="mt-8">
           {carregando && <Carregando texto="Buscando protocolo…" />}
           {erro && <div className="rounded-xl bg-rose-50 p-4 text-sm text-rose-800">Não foi possível consultar agora. {erro}</div>}
-          {r === null && <div className="card p-6 text-slate-600"><b className="text-deep">Protocolo não encontrado.</b> Confira se digitou igual ao que recebeu, com o formato VA-ANO-NÚMERO.</div>}
+          {r === null && <div className="card p-6 text-slate-600"><b className="text-deep">Protocolo não encontrado.</b> Confira se digitou igual ao que recebeu, com o formato {MODO_DEMO ? 'DEMO-ANO-NÚMERO' : 'VA-ANO-NÚMERO'}.</div>}
           {r && (
             <div className="card overflow-hidden">
               {r.foto_url && <img src={r.foto_url} alt="Foto enviada" className="h-56 w-full object-cover" />}

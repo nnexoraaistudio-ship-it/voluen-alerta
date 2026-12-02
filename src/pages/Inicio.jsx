@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useCarregar } from '../lib/hooks'
 import { CATEGORIAS } from '../lib/constants'
+import { aberta, resolvida } from '../lib/conceitos'
 import Mapa from '../components/Mapa'
 import { Icone, CatDot } from '../components/ui'
 import IlustracaoAlagamento from '../components/IlustracaoAlagamento'
@@ -23,8 +24,8 @@ const PASSOS = [
 export default function Inicio() {
   const { dados } = useCarregar(() => api.listarPublicas(), [])
   const lista = dados || []
-  const andamento = lista.filter((o) => o.status !== 'resolvida').length
-  const resolvidas = lista.filter((o) => o.status === 'resolvida').length
+  const andamento = lista.filter(aberta).length
+  const resolvidas = lista.filter(resolvida).length
 
   return (
     <>

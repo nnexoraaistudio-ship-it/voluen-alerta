@@ -118,7 +118,7 @@ export default function Relatorio() {
         ))}
       </div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {[['Válidas', atual.validas], ['Em aberto', atual.emAberto], ['Recusadas', atual.recusadas], ['Em moderação', atual.moderacao]].map(([t, v]) => (
+        {[['Aprovadas', atual.validas], ['Em aberto', atual.emAberto], ['Recusadas', atual.recusadas], ['Em moderação', atual.moderacao]].map(([t, v]) => (
           <div key={t} className="card p-4"><div className="text-xs font-semibold text-slate-500">{t}</div><div className="num mt-1 font-display text-xl font-semibold">{numero(v)}</div></div>
         ))}
       </div>

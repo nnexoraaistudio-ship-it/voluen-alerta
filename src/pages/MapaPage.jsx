@@ -6,6 +6,7 @@ import Mapa from '../components/Mapa'
 import { CatDot, Carregando, Erro, StatusPill, Alternar } from '../components/ui'
 import { LegendaCalor } from '../components/CamadaCalor'
 import { data } from '../lib/format'
+import { aberta } from '../lib/conceitos'
 
 export default function MapaPage() {
   const { dados, carregando, erro, recarregar } = useCarregar(() => api.listarPublicas(), [])
@@ -13,7 +14,7 @@ export default function MapaPage() {
   const [st, setSt] = useState('abertas')
   const [foco, setFoco] = useState(null)
   const [visao, setVisao] = useState('pontos')
-  const lista = useMemo(() => (dados || []).filter((o) => cats.has(o.categoria) && (st === 'todas' || (st === 'abertas' ? o.status !== 'resolvida' : o.status === st))), [dados, cats, st])
+  const lista = useMemo(() => (dados || []).filter((o) => cats.has(o.categoria) && (st === 'todas' || (st === 'abertas' ? aberta(o) : o.status === st))), [dados, cats, st])
   const alternar = (k) => { const n = new Set(cats); n.has(k) ? n.delete(k) : n.add(k); setCats(n) }
 
   return (

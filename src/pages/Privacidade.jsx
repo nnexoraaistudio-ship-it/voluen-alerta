@@ -1,4 +1,5 @@
 import { CONTATO_EMAIL, RESPONSAVEL } from '../config'
+import { AvisoPaginaDemo } from '../components/FaixaDemo'
 
 const ATUALIZADA = '29 de novembro de 2026'
 const S = ({ n, t, children }) => (
@@ -11,6 +12,7 @@ const S = ({ n, t, children }) => (
 export default function Privacidade() {
   return (
     <div className="wrap max-w-3xl py-12 sm:py-16">
+      <AvisoPaginaDemo />
       <div className="eyebrow">Transparência</div>
       <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">Política de privacidade do Voluen Alerta</h1>
       <p className="mt-2 text-sm text-slate-500">Última atualização: {ATUALIZADA}</p>

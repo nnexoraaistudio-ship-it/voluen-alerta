@@ -4,6 +4,7 @@
 import { jsPDF } from 'jspdf'
 import { STATUS } from './constants'
 import { marcaSvg } from '../components/Marca'
+import { MODO_DEMO, TEXTO_FAIXA_DEMO } from '../config'
 import { TIPOS, numero, porcento, duracao, variacao, variacaoPontos, resumoEmTexto } from './relatorio'
 
 const COR = {
@@ -204,11 +205,15 @@ export async function gerarRelatorioPdf({ atual, anterior, emissor, hoje = new D
   F.cheio(COR.azulMedio); doc.circle(206, 2, 22, 'F')
   F.cheio(COR.claro); doc.rect(0, 56, 210, 1.4, 'F')
   doc.addImage(logoBranco, 'PNG', M, 12, 27.3, 6.6)
-  F.fonte('InterBold', 7.2, COR.claro); doc.text('IMPERATRIZ EM ALERTA', M, 27, { charSpace: 0.6 })
+  F.fonte('InterBold', 7.2, COR.claro); doc.text('VOLUEN ALERTA', M, 27, { charSpace: 0.6 })
   F.fonte('OutfitBold', 24, '#FFFFFF'); doc.text(`Relatório ${T.palavra} de ocorrências`, M, 37)
   F.fonte('Outfit', 13, '#BFE6F7'); doc.text(tituloPeriodo, M, 45)
   F.fonte('Inter', 7.8, '#C9D6E8')
   doc.text(`Drenagem urbana · Imperatriz-MA · Emitido em ${dataBR(hoje)} às ${horaBR(hoje)}`, M, 51)
+  if (MODO_DEMO) { // faixa de identificação na capa
+    F.cheio('#FCD34D'); doc.rect(M, 60, LARG, 6.4, 'F')
+    F.fonte('InterBold', 6.6, '#0F172A'); doc.text(TEXTO_FAIXA_DEMO, M + LARG / 2, 64.2, { align: 'center' })
+  }
   y = 68
 
   tituloSecao('Resumo do período')
@@ -249,7 +254,7 @@ export async function gerarRelatorioPdf({ atual, anterior, emissor, hoje = new D
   cartao(M + 2 * (w4 + g), w4, 30, 'Até o atendimento', duracao(atual.horasAtendimento), null, variacao(atual.horasAtendimento, anterior.horasAtendimento), 'desce')
   cartao(M + 3 * (w4 + g), w4, 30, 'Até a solução', duracao(atual.horasSolucao), null, variacao(atual.horasSolucao, anterior.horasSolucao), 'desce')
   y += 34
-  cartao(M, w4, 21, 'Válidas', numero(atual.validas))
+  cartao(M, w4, 21, 'Aprovadas', numero(atual.validas))
   cartao(M + (w4 + g), w4, 21, 'Em aberto', numero(atual.emAberto))
   cartao(M + 2 * (w4 + g), w4, 21, 'Recusadas', numero(atual.recusadas))
   cartao(M + 3 * (w4 + g), w4, 21, 'Abertas há +7 dias', numero(atual.emAbertoHa7))
@@ -280,7 +285,7 @@ export async function gerarRelatorioPdf({ atual, anterior, emissor, hoje = new D
 
   // Evolução
   garantir(62)
-  tituloSecao(atual.periodo.tipo === 'mes' ? 'Ocorrências válidas por semana do mês (dias)' : 'Ocorrências válidas por mês', null)
+  tituloSecao(atual.periodo.tipo === 'mes' ? 'Ocorrências aprovadas por semana do mês (dias)' : 'Ocorrências aprovadas por mês', null)
   const altG = 42; const base = y + altG
   const maxS = Math.max(1, ...atual.serie.map((s) => s.total))
   const passo = Math.pow(10, Math.floor(Math.log10(maxS))) * (maxS / Math.pow(10, Math.floor(Math.log10(maxS))) > 5 ? 2 : 1)
@@ -324,7 +329,7 @@ export async function gerarRelatorioPdf({ atual, anterior, emissor, hoje = new D
   tituloSecao('Bairros com mais ocorrências')
   const bairros = atual.bairros.slice(0, 8)
   const maxB = Math.max(1, ...bairros.map((b) => b.total))
-  if (!bairros.length) { F.fonte('Inter', 8.5, COR.fraco); doc.text('Sem ocorrências válidas.', M, y) }
+  if (!bairros.length) { F.fonte('Inter', 8.5, COR.fraco); doc.text('Sem ocorrências aprovadas.', M, y) }
   bairros.forEach((b, i) => {
     const ry = y + i * 8.6
     F.fonte('InterBold', 8, COR.fraco); doc.text(`${i + 1}`, M + 1, ry + 3.4)
@@ -354,9 +359,9 @@ export async function gerarRelatorioPdf({ atual, anterior, emissor, hoje = new D
 
   // Tipos
   garantir(14 + atual.tipos.length * 7)
-  tituloSecao('Tipos de ocorrência', 'ocorrências válidas')
+  tituloSecao('Tipos de ocorrência', 'ocorrências aprovadas')
   const maxT = Math.max(1, ...atual.tipos.map((t) => t.total))
-  if (!atual.tipos.length) { F.fonte('Inter', 8.5, COR.fraco); doc.text('Sem ocorrências válidas.', M, y); y += 6 }
+  if (!atual.tipos.length) { F.fonte('Inter', 8.5, COR.fraco); doc.text('Sem ocorrências aprovadas.', M, y); y += 6 }
   atual.tipos.forEach((t) => {
     F.cheio(t.cor); doc.circle(M + 1.5, y - 1.1, 1.4, 'F')
     F.fonte('Inter', 8.4, COR.texto); doc.text(t.nome, M + 5, y)
@@ -380,7 +385,7 @@ export async function gerarRelatorioPdf({ atual, anterior, emissor, hoje = new D
   y += 8
   const linhasC = [
     ['Avisos recebidos', atual.total, anterior.total, numero, null],
-    ['Ocorrências válidas', atual.validas, anterior.validas, numero, null],
+    ['Ocorrências aprovadas', atual.validas, anterior.validas, numero, null],
     ['Resolvidas', atual.resolvidas, anterior.resolvidas, numero, 'sobe'],
     ['Taxa de resolução', atual.taxaResolucao, anterior.taxaResolucao, porcento, 'sobe'],
     ['Tempo médio até o atendimento', atual.horasAtendimento, anterior.horasAtendimento, duracao, 'desce'],
@@ -419,7 +424,7 @@ export async function gerarRelatorioPdf({ atual, anterior, emissor, hoje = new D
   tituloSecao('Como ler este relatório')
   const notas = [
     'Avisos recebidos: tudo o que os moradores registraram no período, incluindo os ainda em moderação e os recusados.',
-    'Ocorrências válidas: avisos aprovados pela moderação (recebidas, em análise, encaminhadas ou resolvidas).',
+    'Ocorrências aprovadas: avisos aprovados pela moderação (recebidas, em análise, encaminhadas ou resolvidas).',
     'Tempo até o atendimento: do registro do aviso até a primeira mudança para "em análise", "encaminhada" ou "resolvida".',
     'Tempo até a solução: do registro do aviso até a marcação como "resolvida". Só entram as ocorrências já resolvidas.',
     'Proteção de dados (LGPD): este documento não contém nome, telefone, e-mail, foto, protocolo nem relato escrito de moradores. Só números agregados, bairros e ruas.',
@@ -448,14 +453,24 @@ export async function gerarRelatorioPdf({ atual, anterior, emissor, hoje = new D
     F.fonte('Inter', 6.8, COR.fraco)
     doc.text('Voluen Alerta · Tecnologia e inteligência para resolver problemas reais. · Sem dados pessoais de moradores (LGPD)', M + 15, 290.2)
     doc.text(`Página ${p} de ${total}`, M + LARG, 290.2, { align: 'right' })
+    if (MODO_DEMO) {
+      // Identificação em toda página: faixa no rodapé e marca d'água diagonal.
+      F.cheio('#FCD34D'); doc.rect(0, 292.2, 210, 4.8, 'F')
+      F.fonte('InterBold', 5.8, '#0F172A'); doc.text(TEXTO_FAIXA_DEMO, 105, 295.6, { align: 'center' })
+      doc.saveGraphicsState()
+      doc.setGState(new doc.GState({ opacity: 0.1 }))
+      F.fonte('OutfitBold', 58, '#072B5A'); doc.text('DEMONSTRAÇÃO', 105, 165, { align: 'center', angle: 38 })
+      F.fonte('OutfitBold', 30, '#072B5A'); doc.text('DADOS FICTÍCIOS', 105, 190, { align: 'center', angle: 38 })
+      doc.restoreGraphicsState()
+    }
   }
 
-  doc.setProperties({ title: `Relatório ${T.palavra} · Voluen Alerta · ${tituloPeriodo}`, subject: 'Ocorrências de drenagem urbana', author: 'Voluen', creator: 'Voluen Alerta' })
+  doc.setProperties({ title: `${MODO_DEMO ? 'DEMONSTRAÇÃO · ' : ''}Relatório ${T.palavra} · Voluen Alerta · ${tituloPeriodo}`, subject: MODO_DEMO ? 'DADOS FICTÍCIOS · ambiente de demonstração' : 'Ocorrências de drenagem urbana', author: 'Voluen', creator: 'Voluen Alerta' })
   return doc
 }
 
 export function nomeDoArquivo(p) {
   const base = p.tipo === 'mes' ? `${p.ano}-${String(p.inicio.getMonth() + 1).padStart(2, '0')}`
     : p.tipo === 'ano' ? `${p.ano}` : `${p.ano}-${p.indice + 1}${p.tipo === 'trimestre' ? 'T' : 'S'}`
-  return `relatorio-${TIPOS[p.tipo].palavra}-imperatriz-em-alerta-${base}.pdf`
+  return `${MODO_DEMO ? 'DEMO-' : ''}relatorio-${TIPOS[p.tipo].palavra}-voluen-alerta-${base}.pdf`
 }

@@ -6,7 +6,8 @@ import { comprimirFoto } from '../lib/imagem'
 import { bairrosFixos, carregarBairros, acharBairro, ruasDoBairro, pontoDaRua, localizarTexto, normalizar, dentroDeImperatriz, enderecoDoPonto } from '../lib/endereco'
 import Mapa from '../components/Mapa'
 import { Icone, CatDot } from '../components/ui'
-import { AVISOS_EMAIL_LIGADOS, TEL_DEFESA_CIVIL, TEL_BOMBEIROS } from '../config'
+import { AVISOS_EMAIL_LIGADOS, TEL_DEFESA_CIVIL, TEL_BOMBEIROS, MODO_DEMO } from '../config'
+import { FOTO_ILUSTRATIVA } from '../lib/demoDados'
 import { guardarProtocolo } from '../lib/meusProtocolos'
 import { compartilhar, enderecoSite } from '../lib/compartilhar'
 import { useSessao } from '../lib/hooks'
@@ -23,6 +24,7 @@ export default function Registrar() {
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
   const [feito, setFeito] = useState(null)
+  const [emailSim, setEmailSim] = useState(null)
   const [gps, setGps] = useState('')
   const [bairros, setBairros] = useState(bairrosFixos)
   const [bairroManual, setBairroManual] = useState(false)
@@ -33,7 +35,7 @@ export default function Registrar() {
   const [foco, setFoco] = useState(null)
   const bairroAtual = useRef('')
   // Local: 'gps' (padrão: localização do celular + confirmar no mapa) ou 'lista' (escolher bairro e rua).
-  const [modo, setModo] = useState('gps')
+  const [modo, setModo] = useState(MODO_DEMO ? 'lista' : 'gps') // na demonstração não há GPS: só bairro e rua
   const [confirmado, setConfirmado] = useState(false)
   const [precisao, setPrecisao] = useState(null)
   const [buscandoGps, setBuscandoGps] = useState(false)
@@ -129,6 +131,7 @@ export default function Registrar() {
   }
 
   function minhaLocalizacao() {
+    if (MODO_DEMO) { setModo('lista'); return } // demonstração: localização real desativada
     if (!navigator.geolocation) { setGps('Seu aparelho não permite usar a localização. Escolha o bairro e a rua.'); setModo('lista'); return }
     setGps('Buscando sua localização…'); setBuscandoGps(true)
     navigator.geolocation.getCurrentPosition(
@@ -160,14 +163,14 @@ export default function Registrar() {
     try {
       const r = await api.registrar(d, foto)
       guardarProtocolo({ protocolo: r.protocolo, categoria: d.categoria, bairro: d.bairro, rua: d.rua, criado_em: new Date().toISOString() })
-      setFeito(r.protocolo)
+      setFeito(r.protocolo); setEmailSim(r.email || null)
       window.scrollTo(0, 0)
     } catch (e) {
       setErro('Não foi possível enviar agora. Confira sua internet e tente de novo. (' + e.message + ')')
     } finally { setEnviando(false) }
   }
 
-  if (feito) return <Sucesso protocolo={feito} novo={() => { setFeito(null); setD(INICIAL); setFoto(null); setAceite(false); setEtapa(0) }} />
+  if (feito) return <Sucesso protocolo={feito} email={emailSim} novo={() => { setFeito(null); setD(INICIAL); setFoto(null); setAceite(false); setEtapa(0) }} />
 
   return (
     <div className="bg-mist">
@@ -231,16 +234,17 @@ export default function Registrar() {
                 <h2 className="font-display text-xl font-semibold">Onde está o problema?</h2>
                 <p className="mt-1 text-sm text-slate-500">Se você está no local agora, use a localização do celular. É o jeito mais rápido e preciso.</p>
 
-                <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-brand/20 bg-brand-50 p-4 sm:flex-row sm:items-center">
+                {MODO_DEMO && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Na demonstração a localização do aparelho fica desligada. Escolha um dos bairros de exemplo e a rua, e toque no mapa para marcar o ponto.</p>}
+                {!MODO_DEMO && <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-brand/20 bg-brand-50 p-4 sm:flex-row sm:items-center">
                   <div className="flex-1">
                     <div className="font-semibold text-deep">Estou no local do problema</div>
                     <div className="text-sm text-slate-600">O mapa mostra onde você está e você confirma o ponto.</div>
                   </div>
                   <button type="button" onClick={minhaLocalizacao} disabled={buscandoGps} className="btn-brand shrink-0 py-3"><Icone.pin /> {buscandoGps ? 'Buscando…' : d.lat != null && modo === 'gps' ? 'Buscar de novo' : 'Usar minha localização'}</button>
-                </div>
-                <button type="button" onClick={() => { setModo(modo === 'lista' ? 'gps' : 'lista'); setGps('') }} className="mt-3 text-sm font-semibold text-brand underline">
+                </div>}
+                {!MODO_DEMO && <button type="button" onClick={() => { setModo(modo === 'lista' ? 'gps' : 'lista'); setGps('') }} className="mt-3 text-sm font-semibold text-brand underline">
                   {modo === 'lista' ? 'Usar a localização do celular' : 'Não estou no local: escolher bairro e rua'}
-                </button>
+                </button>}
 
                 {modo === 'lista' && (
                   <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -318,12 +322,20 @@ export default function Registrar() {
                 <h2 className="font-display text-xl font-semibold">Tem uma foto?</h2>
                 <p className="mt-1 text-sm text-slate-500">A foto ajuda a equipe a entender o tamanho do problema. É opcional.</p>
                 <div className="mt-4 flex gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900"><Icone.alerta className="mt-0.5 shrink-0" /> Evite fotos que mostrem o rosto de pessoas ou placas de carros.</div>
+                {MODO_DEMO ? (
+                  <div className="mt-4 rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50 p-6 text-center text-sm text-amber-950">
+                    <p>Na demonstração não é possível enviar fotos reais (para não expor ninguém). Use a foto ilustrativa.</p>
+                    {foto ? <img src={foto.previa} alt="Foto ilustrativa" className="mx-auto mt-3 max-h-56 rounded-xl" /> : null}
+                    <button type="button" onClick={() => setFoto(foto ? null : { previa: FOTO_ILUSTRATIVA })} className="btn-brand mt-3">{foto ? 'Remover a foto ilustrativa' : 'Anexar foto ilustrativa'}</button>
+                  </div>
+                ) : <>
                 <label htmlFor="foto" className="mt-4 flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-slate-300 p-6 text-center text-slate-500 hover:border-brand hover:text-brand">
                   {foto ? <img src={foto.previa} alt="Foto escolhida" className="max-h-64 rounded-xl object-contain" /> : <Icone.camera width="32" height="32" />}
                   <span className="text-sm font-semibold">{foto ? 'Trocar a foto' : 'Tirar ou escolher uma foto'}</span>
                 </label>
                 <input id="foto" type="file" accept="image/*" className="sr-only" onChange={escolherFoto} />
                 {foto && <button type="button" onClick={() => setFoto(null)} className="mt-3 text-sm font-semibold text-rose-700">Remover foto</button>}
+                </>}
               </div>
             )}
 
@@ -341,12 +353,15 @@ export default function Registrar() {
               <div>
                 <h2 className="font-display text-xl font-semibold">Quer receber um retorno?</h2>
                 <p className="mt-1 text-sm text-slate-500">Opcional. {AVISOS_EMAIL_LIGADOS ? '' : 'A equipe pode usar estes dados para tirar dúvidas sobre o problema. '}Seus dados de contato nunca aparecem no mapa: só a equipe vê, e eles são apagados quando a ocorrência é encerrada.</p>
+                {MODO_DEMO && <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900"><b>Não digite dados reais.</b> Use nomes e contatos inventados (ex.: <span className="font-mono">teste@demo.invalid</span>). Nenhum e-mail ou mensagem é enviado a ninguém: o aviso aparece só na tela, como exemplo.</p>}
                 <div className="mt-4 grid gap-4 sm:grid-cols-3">
-                  <div><label className="label" htmlFor="nome">Nome</label><input id="nome" className="input" value={d.contato_nome} onChange={set('contato_nome')} maxLength={100} autoComplete="name" /></div>
-                  <div><label className="label" htmlFor="tel">Telefone</label><input id="tel" className="input" value={d.contato_telefone} onChange={set('contato_telefone')} maxLength={30} inputMode="tel" autoComplete="tel" /></div>
-                  <div><label className="label" htmlFor="email">E-mail</label><input id="email" type="email" className="input" value={d.contato_email} onChange={set('contato_email')} maxLength={120} autoComplete="email" /></div>
+                  <div><label className="label" htmlFor="nome">Nome</label><input id="nome" className="input" value={d.contato_nome} onChange={set('contato_nome')} maxLength={100} autoComplete={MODO_DEMO ? 'off' : 'name'} /></div>
+                  <div><label className="label" htmlFor="tel">Telefone</label><input id="tel" className="input" value={d.contato_telefone} onChange={set('contato_telefone')} maxLength={30} inputMode="tel" autoComplete={MODO_DEMO ? 'off' : 'tel'} /></div>
+                  <div><label className="label" htmlFor="email">E-mail</label><input id="email" type="email" className="input" value={d.contato_email} onChange={set('contato_email')} maxLength={120} autoComplete={MODO_DEMO ? 'off' : 'email'} /></div>
                 </div>
-                {AVISOS_EMAIL_LIGADOS
+                {MODO_DEMO
+                  ? <p className="mt-2 text-xs text-slate-500">Se informar um e-mail de exemplo, a tela mostra como seria o aviso. Na demonstração, nada sai deste navegador.</p>
+                  : AVISOS_EMAIL_LIGADOS
                   ? <p className="mt-2 text-xs text-slate-500">Se informar o e-mail, você recebe o protocolo e um aviso a cada mudança na situação do seu pedido. Para parar de receber, é só responder ao e-mail.</p>
                   : <p className="mt-2 text-xs text-slate-500">O andamento do seu pedido fica sempre disponível pelo número de protocolo, que aparece na próxima tela e fica guardado neste aparelho.</p>}
                 <div className="mt-6 rounded-2xl bg-mist p-4 text-sm">
@@ -375,7 +390,7 @@ export default function Registrar() {
   )
 }
 
-function Sucesso({ protocolo, novo }) {
+function Sucesso({ protocolo, novo, email }) {
   const [copiado, setCopiado] = useState(false)
   const copiar = () => navigator.clipboard?.writeText(protocolo).then(() => setCopiado(true), () => {})
   const enviarParaMim = () => compartilhar({
@@ -394,6 +409,14 @@ function Sucesso({ protocolo, novo }) {
           <button onClick={copiar} className="btn-ghost !px-3 !py-1.5 text-xs">{copiado ? 'Copiado' : 'Copiar'}</button>
         </div>
         <p className="mx-auto mt-3 max-w-sm text-xs text-slate-500">O número também fica guardado neste aparelho, na tela Protocolo.</p>
+        {MODO_DEMO && email && (
+          <div className="mx-auto mt-5 max-w-md rounded-2xl border border-amber-300 bg-amber-50 p-4 text-left text-sm text-amber-950">
+            <div className="text-xs font-bold uppercase tracking-wide">E-mail simulado · nada foi enviado</div>
+            <div className="mt-1"><b>Para:</b> {email.para}</div>
+            <div><b>Assunto:</b> {email.assunto}</div>
+            <p className="mt-1">{email.corpo}</p>
+          </div>
+        )}
         <p className="mx-auto mt-5 max-w-sm text-sm text-slate-600">A equipe vai conferir as informações antes de publicar no mapa. Você acompanha cada etapa pelo protocolo.</p>
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
           <Link to={`/acompanhar/${protocolo}`} className="btn-brand px-6 py-3">Acompanhar ocorrência</Link>

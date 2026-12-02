@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { Icone } from '../components/ui'
 import { VoluenMarca } from '../components/Marca'
 import { CONTATO_EMAIL, CIDADE, TEL_DEFESA_CIVIL, TEL_BOMBEIROS } from '../config'
+import { AvisoPaginaDemo } from '../components/FaixaDemo'
 
 const MISSAO = 'Desenvolver tecnologias, plataformas e soluções inteligentes que simplifiquem processos, conectem pessoas e organizações e contribuam para resolver problemas reais.'
 const VISAO = 'Ser reconhecida até 2035 como uma empresa brasileira de tecnologia capaz de desenvolver soluções inovadoras, relevantes e escaláveis, gerando impacto em diferentes setores da sociedade.'
@@ -32,6 +33,7 @@ export default function Sobre() {
     <>
       <section className="bg-mist">
         <div className="wrap max-w-4xl py-12 sm:py-16">
+          <AvisoPaginaDemo />
           <div className="eyebrow">Sobre</div>
           <h1 className="mt-2 text-3xl font-semibold sm:text-5xl">Um canal simples para avisar sobre alagamentos em {CIDADE}</h1>
           <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-slate-600">

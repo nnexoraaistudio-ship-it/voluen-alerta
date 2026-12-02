@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { api } from '../../lib/api'
 import { useCarregar } from '../../lib/hooks'
-import { PAPEIS } from '../../lib/constants'
+import { PAPEIS, pode } from '../../lib/constants'
 import { Carregando, Erro } from '../../components/ui'
 import { usePainel } from './contexto'
 import { MODO_DEMO } from '../../config'
@@ -91,6 +91,20 @@ function Liberar({ aoLiberar }) {
   )
 }
 
+// Demonstração: e-mails que SERIAM enviados aos moradores. Nada é enviado de verdade.
+function CaixaSimulada() {
+  const lista = api.listarNotificacoes()
+  return (
+    <details className="card p-5">
+      <summary className="cursor-pointer font-semibold text-deep">E-mails simulados (nada foi enviado) · {lista.length}</summary>
+      <ul className="mt-3 divide-y divide-slate-100 text-sm">
+        {lista.length === 0 && <li className="py-2 text-slate-500">Registre uma ocorrência com um e-mail de exemplo, ou mude a situação de uma que tenha contato, para ver os avisos aqui.</li>}
+        {lista.map((n) => <li key={n.id} className="py-2"><div className="font-semibold">{n.assunto}</div><div className="text-xs text-slate-500">Para {n.para} · {new Date(n.quando).toLocaleString('pt-BR')}</div><p className="mt-1 text-slate-600">{n.corpo}</p></li>)}
+      </ul>
+    </details>
+  )
+}
+
 // Últimas ações sensíveis feitas por administradores e moderadores (quem viu contato, mudou papel, etc.).
 function Auditoria() {
   const { dados, carregando, erro } = useCarregar(() => api.listarAuditoria(), [])
@@ -108,7 +122,14 @@ function Auditoria() {
   )
 }
 
+// Só administradores veem esta tela (no app real o banco também nega; aqui a interface já esconde tudo).
 export default function Equipe() {
+  const { perfil } = usePainel()
+  if (!pode.equipe(perfil.papel)) return <div className="card max-w-xl p-6 text-sm text-slate-600"><div className="font-semibold text-deep">Sem permissão</div><p className="mt-1">Somente administradores acessam a gestão da equipe.</p></div>
+  return <EquipeAdmin />
+}
+
+function EquipeAdmin() {
   const { perfil } = usePainel()
   const { dados, carregando, erro, recarregar } = useCarregar(() => api.listarEquipe(), [])
   const [aviso, setAviso] = useState(null)
@@ -128,7 +149,7 @@ export default function Equipe() {
       <div className="grid gap-3 sm:grid-cols-3">
         {Object.entries(PAPEIS).map(([k, p]) => <div key={k} className="card p-4"><div className="font-semibold">{p.nome}</div><div className="text-xs text-slate-500">{p.desc}</div></div>)}
       </div>
-      <Cadastrar aoCriar={recarregar} />
+      {!MODO_DEMO && <Cadastrar aoCriar={recarregar} />}
       <Aviso msg={aviso} />
       {carregando ? <Carregando /> : erro ? <Erro texto={erro} tentar={recarregar} /> : (
         <div className="card divide-y divide-slate-100">
@@ -153,8 +174,9 @@ export default function Equipe() {
         </div>
       )}
       {!MODO_DEMO && <Liberar aoLiberar={recarregar} />}
-      {!MODO_DEMO && <Auditoria />}
-      <div className="card p-5 text-sm text-slate-600">
+      <Auditoria />
+      {MODO_DEMO && <CaixaSimulada />}
+      {!MODO_DEMO && <div className="card p-5 text-sm text-slate-600">
         <div className="font-semibold text-deep">Como incluir uma pessoa da prefeitura</div>
         <ol className="mt-2 list-decimal space-y-1 pl-5">
           <li>Preencha nome, CPF e função no quadro "Cadastrar pessoa da equipe" e toque em Cadastrar.</li>
@@ -162,7 +184,7 @@ export default function Equipe() {
           <li>Ela entra em imperatriz.voluen.com.br/#/equipe com CPF e senha e cria a própria senha no primeiro acesso.</li>
         </ol>
         <p className="mt-2 text-xs text-slate-500">Esqueceu a senha? Toque em "Nova senha" ao lado do nome da pessoa.</p>
-      </div>
+      </div>}
     </div>
   )
 }

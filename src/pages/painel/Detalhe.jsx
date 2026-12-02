@@ -5,6 +5,7 @@ import { dataHora } from '../../lib/format'
 import { Icone, StatusPill } from '../../components/ui'
 import Mapa from '../../components/Mapa'
 import { usePainel } from './contexto'
+import { MODO_DEMO } from '../../config'
 
 export default function Detalhe({ id, fechar }) {
   const { lista, perfil, recarregar } = usePainel()
@@ -26,7 +27,12 @@ export default function Detalhe({ id, fechar }) {
 
   async function fazer(fn, texto) {
     setOcupado(true); setAviso('')
-    try { await fn(); await recarregar(); setAviso(texto) } catch (e) { setAviso('Erro: ' + e.message) } finally { setOcupado(false) }
+    try {
+      const r = await fn(); await recarregar()
+      // Demonstração: mostra o e-mail que SERIA enviado ao morador (nada é enviado de verdade).
+      const sim = MODO_DEMO && r && r.assunto ? r : null
+      setAviso(texto + (sim ? ` [E-mail simulado, nada enviado] Para ${sim.para}: ${sim.assunto}.` : ''))
+    } catch (e) { setAviso('Erro: ' + e.message) } finally { setOcupado(false) }
   }
   const temContato = o.tem_contato
   const ehAdmin = perfil.papel === 'admin'
@@ -60,7 +66,7 @@ export default function Detalhe({ id, fechar }) {
                   <label className="label" htmlFor="mot">Motivo (o morador verá)</label>
                   <select id="mot" className="input" value={motivo} onChange={(e) => setMotivo(e.target.value)}>{[...MOTIVOS_RECUSA, OUTRO_MOTIVO].map((m) => <option key={m}>{m}</option>)}</select>
                   <label className="label" htmlFor="just">{motivo === OUTRO_MOTIVO ? 'Escreva o motivo (obrigatório)' : 'Justificativa para o morador (opcional)'}</label>
-                  <textarea id="just" className="input min-h-[80px]" maxLength={400} placeholder={motivo === OUTRO_MOTIVO ? 'Explique com educação por que o aviso não foi publicado.' : 'Ex.: Já existe o protocolo VA-2026-00012 para este mesmo bueiro.'} value={motivoLivre} onChange={(e) => setMotivoLivre(e.target.value)} />
+                  <textarea id="just" className="input min-h-[80px]" maxLength={400} placeholder={motivo === OUTRO_MOTIVO ? 'Explique com educação por que o aviso não foi publicado.' : `Ex.: Já existe o protocolo ${MODO_DEMO ? 'DEMO-2026-00012' : 'VA-2026-00012'} para este mesmo bueiro.`} value={motivoLivre} onChange={(e) => setMotivoLivre(e.target.value)} />
                   <p className="text-xs text-amber-900/80">Se o morador deixou e-mail, ele recebe um aviso com este motivo.</p>
                   <div className="flex gap-2">
                     <button disabled={ocupado || (motivo === OUTRO_MOTIVO && motivoLivre.trim().length < 5)} onClick={() => fazer(() => api.mudarStatus(o.id, 'recusada', null, motivo === OUTRO_MOTIVO ? motivoLivre.trim() : [motivo, motivoLivre.trim()].filter(Boolean).join(' ')), 'Ocorrência recusada. O morador vê o motivo no protocolo e recebe por e-mail, se deixou um.')} className="btn bg-rose-600 text-white hover:bg-rose-700">Confirmar recusa</button>

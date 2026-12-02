@@ -8,23 +8,25 @@ import { LegendaCalor } from '../../components/CamadaCalor'
 import { pontosCriticos } from '../../lib/calor'
 import Barras from './Barras'
 import { usePainel } from './contexto'
+import { aprovada, aberta, pendente, resolvida } from '../../lib/conceitos'
 
 export default function Visao() {
   const { lista, abrir, perfil } = usePainel()
-  const validas = lista.filter((o) => o.status !== 'recusada')
-  const pend = lista.filter((o) => o.status === 'moderacao')
-  const abertas = validas.filter((o) => !['resolvida', 'moderacao'].includes(o.status))
-  const res = validas.filter((o) => o.status === 'resolvida')
+  // Conceitos padronizados (src/lib/conceitos.js): "aprovadas" = já conferidas e publicadas.
+  const validas = lista.filter(aprovada)
+  const pend = lista.filter(pendente)
+  const abertas = validas.filter(aberta)
+  const res = validas.filter(resolvida)
   const tempos = res.filter((o) => o.resolvida_em).map((o) => diasEntre(o.created_at, o.resolvida_em))
   const medio = tempos.length ? (tempos.reduce((a, b) => a + b, 0) / tempos.length).toFixed(1).replace('.', ',') : '–'
-  const conferidas = validas.filter((o) => o.status !== 'moderacao')
+  const conferidas = validas
   const [visao, setVisao] = useState('pontos')
   const [foco, setFoco] = useState(null)
   const criticos = useMemo(() => pontosCriticos(conferidas).filter((g) => g.total >= 2).slice(0, 5), [lista]) // eslint-disable-line react-hooks/exhaustive-deps
   const kpis = [
     ['Aguardando moderação', pend.length, 'conferir antes de publicar', pend.length ? 'ring-2 ring-amber-300' : ''],
     ['Em aberto', abertas.length, 'recebidas, em análise ou encaminhadas', ''],
-    ['Resolvidas', res.length, `${pct(res.length, validas.length)}% das válidas`, ''],
+    ['Resolvidas', res.length, `${pct(res.length, validas.length)}% das aprovadas`, ''],
     ['Tempo médio', medio, 'dias até resolver', ''],
   ]
   return (
@@ -53,11 +55,11 @@ export default function Visao() {
             <h2 className="font-semibold">{visao === 'calor' ? 'Mapa de calor: onde mais alaga' : 'Mapa das ocorrências em aberto'}</h2>
             <Alternar rotulo="Tipo de mapa" valor={visao} onChange={setVisao} opcoes={[['pontos', 'Pontos'], ['calor', 'Mapa de calor']]} />
           </div>
-          <Mapa pontos={[...pend, ...abertas]} calor={visao === 'calor' ? conferidas : null} foco={foco} className="h-[380px]" />
+          <Mapa pontos={abertas} calor={visao === 'calor' ? conferidas : null} foco={foco} className="h-[380px]" />
           <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-xs text-slate-500">
             {visao === 'calor'
               ? <><LegendaCalor /><span>{conferidas.length} avisos conferidos, abertos e resolvidos</span></>
-              : <span>{abertas.length + pend.length} pontos em aberto</span>}
+              : <span>{abertas.length} pontos em aberto (aprovados e ainda não resolvidos)</span>}
           </div>
         </section>
         <div className="space-y-5">

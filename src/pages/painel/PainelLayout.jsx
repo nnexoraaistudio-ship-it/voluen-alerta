@@ -41,9 +41,9 @@ export default function PainelLayout() {
   }, [dados.dados]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    const base = 'Painel · Voluen Alerta'
+    const base = (MODO_DEMO ? 'DEMONSTRAÇÃO · ' : '') + 'Painel · Voluen Alerta'
     document.title = novas > 0 ? `(${novas}) ${base}` : base
-    return () => { document.title = 'Voluen Alerta' }
+    return () => { document.title = MODO_DEMO ? 'DEMONSTRAÇÃO · Voluen Alerta' : 'Voluen Alerta' }
   }, [novas])
 
   function mudarSom() {
@@ -112,11 +112,9 @@ export default function PainelLayout() {
               <button onClick={() => api.sair()} className="text-sm font-semibold text-brand">Sair</button>
               <button onClick={mudarSom} className="text-xs font-semibold text-slate-500 hover:text-deep" aria-pressed={som}>{som ? '🔔 Som ligado' : '🔕 Som desligado'}</button>
             </div>
-            {MODO_DEMO && <button onClick={() => { api.reiniciarDemo(); dados.recarregar() }} className="mt-2 block text-xs text-slate-400 hover:text-slate-600">Restaurar dados de exemplo</button>}
           </div>
         </aside>
         <main className="min-w-0 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          {MODO_DEMO && <div className="no-print mb-5 rounded-xl bg-amber-100 px-4 py-2 text-xs font-medium text-amber-900">Modo demonstração: dados de exemplo, guardados só neste navegador.</div>}
           {dados.erro ? <Erro texto={dados.erro} tentar={dados.recarregar} /> : dados.carregando && !dados.dados ? <Carregando /> : <Outlet />}
         </main>
       </div>
