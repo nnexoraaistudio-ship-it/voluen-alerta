@@ -3,21 +3,27 @@
 // Serve o build localmente, bloqueia toda a rede que não seja local e registra tudo o que o site tentou acessar.
 import { createRequire } from 'node:module'
 import http from 'node:http'
-import { readFileSync, existsSync, mkdirSync, writeFileSync, statSync } from 'node:fs'
+import { readFileSync, existsSync, mkdirSync, writeFileSync, statSync, realpathSync } from 'node:fs'
 import { join, extname, resolve, normalize, sep } from 'node:path'
 import { execSync } from 'node:child_process'
 const require = createRequire(import.meta.url)
 const { chromium } = require('playwright')
 
 const DIST = resolve(process.argv[2] || 'dist')
+const DIST_REAL = realpathSync(DIST)
 const SAIDA = resolve(process.argv[3] || '/tmp/testes-demo')
 mkdirSync(SAIDA, { recursive: true })
 const FAIXA = 'AMBIENTE DE DEMONSTRAÇÃO — DADOS FICTÍCIOS — SEM VÍNCULO OFICIAL COM A PREFEITURA.'
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.woff': 'font/woff', '.jpg': 'image/jpeg', '.txt': 'text/plain' }
 const srv = http.createServer((q, r) => {
   // Só serve arquivos de dentro da pasta do build (bloqueia ../ e caminhos absolutos).
-  let f = resolve(DIST, '.' + sep + normalize(decodeURIComponent(q.url.split('?')[0])).replace(/^([/\\]|\.\.)+/, ''))
-  if (!f.startsWith(DIST + sep) || !existsSync(f) || statSync(f).isDirectory()) f = join(DIST, 'index.html')
+  const reqPath = decodeURIComponent(q.url.split('?')[0])
+  const candidato = resolve(DIST_REAL, '.' + sep + normalize(reqPath).replace(/^([/\\]|\.\.)+/, ''))
+  let f = join(DIST_REAL, 'index.html')
+  if (existsSync(candidato)) {
+    const real = realpathSync(candidato)
+    if ((real === DIST_REAL || real.startsWith(DIST_REAL + sep)) && !statSync(real).isDirectory()) f = real
+  }
   r.writeHead(200, { 'content-type': TIPOS[extname(f)] || 'application/octet-stream' }); r.end(readFileSync(f))
 }).listen(0)
 const URL_BASE = `http://localhost:${srv.address().port}/`
