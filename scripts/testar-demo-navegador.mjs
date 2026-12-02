@@ -17,12 +17,21 @@ const FAIXA = 'AMBIENTE DE DEMONSTRAÇÃO — DADOS FICTÍCIOS — SEM VÍNCULO 
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.woff': 'font/woff', '.jpg': 'image/jpeg', '.txt': 'text/plain' }
 const srv = http.createServer((q, r) => {
   // Só serve arquivos de dentro da pasta do build (bloqueia ../ e caminhos absolutos).
-  const reqPath = decodeURIComponent(q.url.split('?')[0])
-  const candidato = resolve(DIST_REAL, '.' + sep + normalize(reqPath).replace(/^([/\\]|\.\.)+/, ''))
+  const rawPath = (q.url || '/').split('?')[0] || '/'
+  let reqPath = '/'
+  try { reqPath = decodeURIComponent(rawPath) } catch { reqPath = '/' }
   let f = join(DIST_REAL, 'index.html')
-  if (existsSync(candidato)) {
-    const real = realpathSync(candidato)
-    if ((real === DIST_REAL || real.startsWith(DIST_REAL + sep)) && !statSync(real).isDirectory()) f = real
+
+  const temNulo = reqPath.includes('\0')
+  const absoluto = /^([/\\]|[a-zA-Z]:[\\/])/.test(reqPath)
+  const traversal = reqPath.split(/[\\/]+/).some((p) => p === '..')
+
+  if (!temNulo && !absoluto && !traversal) {
+    const candidato = resolve(DIST_REAL, '.' + sep + normalize(reqPath))
+    if (existsSync(candidato)) {
+      const real = realpathSync(candidato)
+      if ((real === DIST_REAL || real.startsWith(DIST_REAL + sep)) && !statSync(real).isDirectory()) f = real
+    }
   }
   r.writeHead(200, { 'content-type': TIPOS[extname(f)] || 'application/octet-stream' }); r.end(readFileSync(f))
 }).listen(0)
