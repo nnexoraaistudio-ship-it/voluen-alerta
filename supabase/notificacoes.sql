@@ -48,7 +48,7 @@ begin
   end if;
   insert into public.limites (chave) values ('email_dia');
 
-  v_site := 'https://imperatriz.voluen.com.br/';
+  v_site := 'https://alerta.voluen.com.br/';
   v_link := v_site || '#/acompanhar/' || o.protocolo;
 
   v_titulo := case p_status
