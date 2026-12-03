@@ -1,3 +1,4 @@
+// VoluenIcone = ícone do produto Voluen Alerta (letra A com sinal, aprovado em 03/12/2026).
 // Marca oficial Voluen (manual de marca v1, nov/2026). Não redesenhar: o texto já está em curvas.
 const GRAD = ['#0B4DA2', '#1A7FCB', '#2BB3E6']
 const V_PATH = 'M23.65 0.0 0.22 -53.13H16.06L32.89 -9.35H25.080000000000002L42.02 -53.13H57.31L33.99 0.0Z'
@@ -28,7 +29,9 @@ export function VoluenIcone({ size = 36, className = '' }) {
     <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" className={className}>
       <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={GRAD[0]} /><stop offset=".6" stopColor={GRAD[1]} /><stop offset="1" stopColor={GRAD[2]} /></linearGradient></defs>
       <rect width="100" height="100" rx="22" fill={`url(#${id})`} />
-      <circle cx="47.00" cy="55.00" r="21.87" fill="none" stroke="#fff" strokeWidth="10.26"/><circle cx="47.00" cy="55.00" r="7.87" fill="#fff"/><path d="M60.09 19.02 A38.29 38.29 0 0 1 82.98 41.91" stroke="#fff" strokeWidth="7.70" strokeLinecap="round" fill="none"/>
+      <g transform="translate(50 50) scale(.9) translate(-56 -58)" stroke="#fff" fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M23 88 L46 30 L69 88" strokeWidth="10.26"/><circle cx="46" cy="71" r="7.87" fill="#fff" stroke="none"/><path d="M67.48 26.96 A49 49 0 0 1 90.04 49.52" strokeWidth="7.7"/>
+      </g>
     </svg>
   )
 }
