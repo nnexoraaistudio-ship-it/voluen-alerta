@@ -14,6 +14,8 @@ const CSP = (DEMO ? [
   // Demonstração: nenhuma conexão de rede além do próprio site. Só os mapas (imagens) do OpenStreetMap.
   "default-src 'self'",
   "script-src 'self'",
+  // blob: só para a conversão de fotos HEIC (feita por um worker criado pelo próprio app).
+  "worker-src 'self' blob:",
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self'",
   "img-src 'self' data: blob: https://tile.openstreetmap.org",
@@ -25,6 +27,8 @@ const CSP = (DEMO ? [
 ] : [
   "default-src 'self'",
   "script-src 'self'",
+  // blob: só para a conversão de fotos HEIC (feita por um worker criado pelo próprio app).
+  "worker-src 'self' blob:",
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self'",
   `img-src 'self' data: blob: https://tile.openstreetmap.org ${SUPA}`,
