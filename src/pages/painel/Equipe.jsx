@@ -181,7 +181,7 @@ function EquipeAdmin() {
         <ol className="mt-2 list-decimal space-y-1 pl-5">
           <li>Preencha nome, CPF e função no quadro "Cadastrar pessoa da equipe" e toque em Cadastrar.</li>
           <li>Passe o CPF e a senha provisória para a pessoa, pessoalmente ou por telefone (nunca por grupo).</li>
-          <li>Ela entra em imperatriz.voluen.com.br/#/equipe com CPF e senha e cria a própria senha no primeiro acesso.</li>
+          <li>Ela entra em alerta.voluen.com.br/#/equipe com CPF e senha e cria a própria senha no primeiro acesso.</li>
         </ol>
         <p className="mt-2 text-xs text-slate-500">Esqueceu a senha? Toque em "Nova senha" ao lado do nome da pessoa.</p>
       </div>}
