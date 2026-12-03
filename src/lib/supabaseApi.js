@@ -11,8 +11,14 @@ const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { flowType: 'pk
 const CHAVE_VOLTA = 'voluen-login-volta'
 const BUCKET = 'fotos'
 const urlFoto = (path) => (path ? sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl : null)
-const comFoto = (o) => ({ ...o, foto_url: urlFoto(o.foto_path) })
-const COLUNAS_EQUIPE = 'id, protocolo, categoria, bairro, rua, referencia, lat, lng, descricao, foto_path, status, motivo_recusa, consentimento_em, created_at, resolvida_em, tem_contato, teste, teste_em'
+const comFoto = (o) => ({ ...o, foto_url: urlFoto(o.foto_path), foto_url_2: urlFoto(o.foto_path_2) })
+const COLUNAS_EQUIPE = 'id, protocolo, categoria, bairro, rua, referencia, lat, lng, descricao, foto_path, foto_path_2, status, motivo_recusa, consentimento_em, created_at, resolvida_em, tem_contato, teste, teste_em'
+async function caminhosDasFotos(id) {
+  let r = await sb.from('ocorrencias').select('foto_path, foto_path_2').eq('id', id).single()
+  // Banco ainda sem a segunda foto (duas-fotos.sql não rodado): só a primeira.
+  if (r.error) r = await sb.from('ocorrencias').select('foto_path').eq('id', id).single()
+  return [r.data?.foto_path, r.data?.foto_path_2].filter(Boolean)
+}
 const checar = ({ data, error }) => { if (error) throw new Error(error.message); return data }
 
 let perfil = null
@@ -81,16 +87,20 @@ function lerProvedores() {
 
 export const supabaseApi = {
   modo: 'real',
-  async registrar(d, foto) {
-    let foto_path = null
-    if (foto) {
-      foto_path = `${crypto.randomUUID()}.jpg`
-      checar(await sb.storage.from(BUCKET).upload(foto_path, foto.blob, { contentType: 'image/jpeg' }))
+  async registrar(d, fotos) {
+    // Até 2 fotos. Cada uma vai para a pasta de fotos; o registro guarda só o nome dos arquivos.
+    const caminhos = []
+    for (const f of [].concat(fotos || []).slice(0, 2)) {
+      const caminho = `${crypto.randomUUID()}.jpg`
+      checar(await sb.storage.from(BUCKET).upload(caminho, f.blob, { contentType: 'image/jpeg' }))
+      caminhos.push(caminho)
     }
     const protocolo = checar(await sb.rpc('registrar_ocorrencia', {
       p_categoria: d.categoria, p_bairro: d.bairro, p_rua: d.rua, p_referencia: d.referencia || null,
-      p_lat: d.lat, p_lng: d.lng, p_descricao: d.descricao, p_foto_path: foto_path,
+      p_lat: d.lat, p_lng: d.lng, p_descricao: d.descricao, p_foto_path: caminhos[0] || null,
       p_contato_nome: d.contato_nome || null, p_contato_telefone: d.contato_telefone || null, p_contato_email: d.contato_email || null,
+      // Só manda a segunda foto quando existe (assim o site continua funcionando mesmo antes do SQL novo).
+      ...(caminhos[1] ? { p_foto_path_2: caminhos[1] } : {}),
     }))
     return { protocolo }
   },
@@ -162,21 +172,22 @@ export const supabaseApi = {
   },
   async mudarStatus(id, status, mensagem, motivo) {
     // Aviso recusado não fica com foto guardada (LGPD: não manter o que não será usado).
-    const foto = status === 'recusada'
-      ? (await sb.from('ocorrencias').select('foto_path').eq('id', id).single()).data?.foto_path
-      : null
+    const fotos = status === 'recusada' ? await caminhosDasFotos(id) : []
     checar(await sb.rpc('mudar_status', { p_id: id, p_status: status, p_mensagem: mensagem || null, p_motivo: motivo || null }))
-    if (foto) {
+    if (fotos.length) {
       try {
-        checar(await sb.storage.from(BUCKET).remove([foto]))
+        checar(await sb.storage.from(BUCKET).remove(fotos))
         checar(await sb.rpc('remover_foto', { p_id: id }))
       } catch { /* a recusa já valeu; a foto pode ser removida depois na tela da ocorrência */ }
     }
   },
-  async removerFoto(id) {
-    const { data } = await sb.from('ocorrencias').select('foto_path').eq('id', id).single()
-    if (data?.foto_path) checar(await sb.storage.from(BUCKET).remove([data.foto_path]))
-    checar(await sb.rpc('remover_foto', { p_id: id }))
+  // qual: 1 ou 2 remove só aquela foto; sem número remove todas.
+  async removerFoto(id, qual = 0) {
+    const { data } = await sb.from('ocorrencias').select('foto_path, foto_path_2').eq('id', id).single()
+    const caminhos = [qual === 0 || qual === 1 ? data?.foto_path : null, qual === 0 || qual === 2 ? data?.foto_path_2 : null].filter(Boolean)
+    if (caminhos.length) checar(await sb.storage.from(BUCKET).remove(caminhos))
+    // Com uma foto só, o banco ainda aceita a chamada antiga (sem p_qual).
+    checar(await sb.rpc('remover_foto', qual ? { p_id: id, p_qual: qual } : { p_id: id }))
   },
   async marcarTeste(ids, teste) { return checar(await sb.rpc('marcar_teste', { p_ids: ids, p_teste: teste })) },
   async excluirTestes(ids) {

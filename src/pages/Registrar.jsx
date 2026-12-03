@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
 import { CATEGORIAS } from '../lib/constants'
 import { comprimirFoto } from '../lib/imagem'
+import { MAX_FOTOS } from '../lib/fotosOcorrencia'
 import { bairrosFixos, carregarBairros, acharBairro, ruasDoBairro, pontoDaRua, localizarTexto, normalizar, dentroDeImperatriz, enderecoDoPonto, bairroDoPonto } from '../lib/endereco'
 import Mapa from '../components/Mapa'
 import { Icone, CatDot } from '../components/ui'
@@ -19,7 +20,8 @@ const INICIAL = { categoria: '', bairro: '', rua: '', referencia: '', lat: null,
 export default function Registrar() {
   const [etapa, setEtapa] = useState(0)
   const [d, setD] = useState(INICIAL)
-  const [foto, setFoto] = useState(null)
+  const [fotos, setFotos] = useState([])
+  const [lendoFoto, setLendoFoto] = useState(false)
   const [aceite, setAceite] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
@@ -115,9 +117,13 @@ export default function Registrar() {
     // Alguns celulares Android mandam o tipo vazio: só recusa o que claramente não é imagem.
     if (f.type && !f.type.startsWith('image/')) { setErro('Escolha um arquivo de imagem.'); return }
     setErro('')
-    try { setFoto(await comprimirFoto(f)) } catch (err) {
+    setLendoFoto(true)
+    try {
+      const nova = await comprimirFoto(f)
+      setFotos((atual) => [...atual, nova].slice(0, MAX_FOTOS))
+    } catch (err) {
       setErro('Não conseguimos usar essa foto. Tente tirar a foto de novo pela câmera, ou toque em “Pular” e envie a ocorrência sem foto.' + (err?.detalhe ? ` (Detalhe técnico: ${err.detalhe})` : ''))
-    } finally { e.target.value = '' }
+    } finally { e.target.value = ''; setLendoFoto(false) }
   }
 
   // Preenche bairro e rua a partir do ponto (sem apagar o que a pessoa já digitou por cima).
@@ -168,7 +174,7 @@ export default function Registrar() {
   async function enviar() {
     setEnviando(true); setErro('')
     try {
-      const r = await api.registrar(d, foto)
+      const r = await api.registrar(d, fotos)
       guardarProtocolo({ protocolo: r.protocolo, categoria: d.categoria, bairro: d.bairro, rua: d.rua, criado_em: new Date().toISOString() })
       setFeito(r.protocolo); setEmailSim(r.email || null)
       window.scrollTo(0, 0)
@@ -177,7 +183,7 @@ export default function Registrar() {
     } finally { setEnviando(false) }
   }
 
-  if (feito) return <Sucesso protocolo={feito} email={emailSim} novo={() => { setFeito(null); setD(INICIAL); setFoto(null); setAceite(false); setEtapa(0) }} />
+  if (feito) return <Sucesso protocolo={feito} email={emailSim} novo={() => { setFeito(null); setD(INICIAL); setFotos([]); setAceite(false); setEtapa(0) }} />
 
   return (
     <div className="bg-mist">
@@ -326,22 +332,35 @@ export default function Registrar() {
 
             {etapa === 2 && (
               <div>
-                <h2 className="font-display text-xl font-semibold">Tem uma foto?</h2>
-                <p className="mt-1 text-sm text-slate-500">A foto ajuda a equipe a entender o tamanho do problema. É opcional.</p>
+                <h2 className="font-display text-xl font-semibold">Tem fotos?</h2>
+                <p className="mt-1 text-sm text-slate-500">As fotos ajudam a equipe a entender o tamanho do problema. É opcional, e você pode enviar até 2 fotos.</p>
                 <div className="mt-4 flex gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900"><Icone.alerta className="mt-0.5 shrink-0" /> Evite fotos que mostrem o rosto de pessoas ou placas de carros.</div>
                 {MODO_DEMO ? (
                   <div className="mt-4 rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50 p-6 text-center text-sm text-amber-950">
                     <p>Na demonstração não é possível enviar fotos reais (para não expor ninguém). Use a foto ilustrativa.</p>
-                    {foto ? <img src={foto.previa} alt="Foto ilustrativa" className="mx-auto mt-3 max-h-56 rounded-xl" /> : null}
-                    <button type="button" onClick={() => setFoto(foto ? null : { previa: FOTO_ILUSTRATIVA })} className="btn-brand mt-3">{foto ? 'Remover a foto ilustrativa' : 'Anexar foto ilustrativa'}</button>
+                    {fotos.length ? <img src={fotos[0].previa} alt="Foto ilustrativa" className="mx-auto mt-3 max-h-56 rounded-xl" /> : null}
+                    <button type="button" onClick={() => setFotos(fotos.length ? [] : [{ previa: FOTO_ILUSTRATIVA }])} className="btn-brand mt-3">{fotos.length ? 'Remover a foto ilustrativa' : 'Anexar foto ilustrativa'}</button>
                   </div>
                 ) : <>
-                <label htmlFor="foto" className="mt-4 flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-slate-300 p-6 text-center text-slate-500 hover:border-brand hover:text-brand">
-                  {foto ? <img src={foto.previa} alt="Foto escolhida" className="max-h-64 rounded-xl object-contain" /> : <Icone.camera width="32" height="32" />}
-                  <span className="text-sm font-semibold">{foto ? 'Trocar a foto' : 'Tirar ou escolher uma foto'}</span>
-                </label>
-                <input id="foto" type="file" accept="image/*" className="sr-only" onChange={escolherFoto} />
-                {foto && <button type="button" onClick={() => setFoto(null)} className="mt-3 text-sm font-semibold text-rose-700">Remover foto</button>}
+                {fotos.length > 0 && (
+                  <div className="mt-4 grid grid-cols-2 gap-3">
+                    {fotos.map((f, i) => (
+                      <div key={i} className="relative">
+                        <img src={f.previa} alt={`Foto ${i + 1} escolhida`} className="h-40 w-full rounded-xl object-cover" />
+                        <button type="button" onClick={() => setFotos(fotos.filter((_, j) => j !== i))} className="mt-1 text-sm font-semibold text-rose-700">Remover foto {i + 1}</button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {fotos.length < MAX_FOTOS && (
+                  <>
+                    <label htmlFor="foto" className="mt-4 flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-slate-300 p-6 text-center text-slate-500 hover:border-brand hover:text-brand">
+                      <Icone.camera width="32" height="32" />
+                      <span className="text-sm font-semibold">{lendoFoto ? 'Preparando a foto…' : fotos.length ? 'Adicionar mais uma foto (opcional)' : 'Tirar ou escolher uma foto'}</span>
+                    </label>
+                    <input id="foto" type="file" accept="image/*" className="sr-only" onChange={escolherFoto} disabled={lendoFoto} />
+                  </>
+                )}
                 </>}
               </div>
             )}
@@ -373,11 +392,11 @@ export default function Registrar() {
                   : <p className="mt-2 text-xs text-slate-500">O andamento do seu pedido fica sempre disponível pelo número de protocolo, que aparece na próxima tela e fica guardado neste aparelho.</p>}
                 <div className="mt-6 rounded-2xl bg-mist p-4 text-sm">
                   <div className="font-semibold">Resumo</div>
-                  <div className="mt-1 text-slate-600">{CATEGORIAS[d.categoria]?.nome} · {d.bairro} · {d.rua}{foto ? ' · com foto' : ''}</div>
+                  <div className="mt-1 text-slate-600">{CATEGORIAS[d.categoria]?.nome} · {d.bairro} · {d.rua}{fotos.length ? (fotos.length > 1 ? ' · com 2 fotos' : ' · com foto') : ''}</div>
                 </div>
                 <label className="mt-5 flex items-start gap-3 text-sm leading-relaxed">
                   <input id="aceite" type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[#0B4DA2]" />
-                  <span>Li e concordo com a <Link to="/privacidade" target="_blank" className="font-semibold text-brand underline">Política de privacidade</Link>. Entendo que o local, a descrição e a foto da ocorrência poderão aparecer no mapa público, sem o meu nome.</span>
+                  <span>Li e concordo com a <Link to="/privacidade" target="_blank" className="font-semibold text-brand underline">Política de privacidade</Link>. Entendo que o local, a descrição e as fotos da ocorrência poderão aparecer no mapa público, sem o meu nome.</span>
                 </label>
               </div>
             )}
@@ -388,7 +407,7 @@ export default function Registrar() {
           <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[1001] -mx-5 mt-8 flex items-center justify-between border-t border-slate-100 bg-white/95 px-5 py-3 backdrop-blur sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-5 sm:backdrop-blur-none">
             <button type="button" onClick={() => setEtapa(etapa - 1)} disabled={etapa === 0} className="btn text-slate-500 hover:text-deep disabled:invisible"><Icone.voltar /> Voltar</button>
             {etapa < 4
-              ? <button type="button" onClick={() => setEtapa(etapa + 1)} disabled={!valido} className="btn-brand px-6">{etapa === 2 && !foto ? 'Pular' : 'Continuar'} <Icone.seta /></button>
+              ? <button type="button" onClick={() => setEtapa(etapa + 1)} disabled={!valido} className="btn-brand px-6">{etapa === 2 && !fotos.length ? 'Pular' : 'Continuar'} <Icone.seta /></button>
               : <button type="button" onClick={enviar} disabled={!valido || enviando} className="btn-accent px-6">{enviando ? 'Enviando…' : 'Enviar ocorrência'} {!enviando && <Icone.check />}</button>}
           </div>
         </div>

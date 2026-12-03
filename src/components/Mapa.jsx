@@ -1,3 +1,4 @@
+import { fotosDe } from '../lib/fotosOcorrencia'
 import { useEffect } from 'react'
 import { MapContainer, TileLayer, Marker, Popup, Polyline, Circle, useMapEvents, useMap } from 'react-leaflet'
 import L from 'leaflet'
@@ -41,7 +42,11 @@ export default function Mapa({ pontos = [], escolha, onPick, foco, linhas = [], 
         <Marker key={o.id} position={[o.lat, o.lng]} icon={iconeDe(CATEGORIAS[o.categoria]?.cor || '#475569')}>
           <Popup maxWidth={260}>
             <div className="w-56 space-y-2">
-              {o.foto_url && <img src={o.foto_url} alt="" className="h-28 w-full rounded-lg object-cover" loading="lazy" />}
+              {fotosDe(o).length > 0 && (
+                <div className="flex gap-1">
+                  {fotosDe(o).map((u) => <img key={u} src={u} alt="" className={`h-28 min-w-0 flex-1 rounded-lg object-cover ${fotosDe(o).length > 1 ? 'w-1/2' : 'w-full'}`} loading="lazy" />)}
+                </div>
+              )}
               <div className="font-display text-[15px] font-semibold text-deep">{CATEGORIAS[o.categoria]?.nome}</div>
               <div className="text-xs text-slate-500">{o.bairro} · {o.rua} · {data(o.created_at)}</div>
               {o.descricao && <p className="!my-1 text-[13px] leading-snug text-slate-700">{o.descricao}</p>}

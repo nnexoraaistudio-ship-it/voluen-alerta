@@ -41,13 +41,13 @@ const TEXTO_STATUS = { recebida: 'foi aprovada e publicada no mapa', em_analise:
 
 export const demoApi = {
   modo: 'demo',
-  async registrar(d, foto) {
+  async registrar(d, fotos) {
     await espera(500)
     const s = ler()
     const id = 'demo-' + Date.now()
     const agora = new Date().toISOString()
     const protocolo = `${PREFIXO_PROTOCOLO}-${new Date().getFullYear()}-${String(s.seq++).padStart(5, '0')}`
-    const o = { id, protocolo, ...d, cidadao_id: null, foto_url: foto ? foto.previa : null, status: 'moderacao', motivo_recusa: null, consentimento_em: agora, created_at: agora, resolvida_em: null }
+    const o = { id, protocolo, ...d, cidadao_id: null, foto_url: [].concat(fotos || [])[0]?.previa || null, foto_url_2: [].concat(fotos || [])[1]?.previa || null, status: 'moderacao', motivo_recusa: null, consentimento_em: agora, created_at: agora, resolvida_em: null }
     s.ocorrencias.unshift(o)
     s.historico.push({ id: id + '-h0', ocorrencia_id: id, status: 'moderacao', mensagem: null, created_at: agora })
     simularEmail(s, o, `Protocolo ${protocolo} recebido`, `Recebemos o seu aviso (${protocolo}). A equipe vai conferir as informações antes de publicar no mapa. Você receberá um aviso a cada mudança de situação.`)
@@ -147,7 +147,7 @@ export const demoApi = {
     salvar(s)
     return email
   },
-  async removerFoto(id) { exigir(['admin', 'moderador'], 'Sem permissão.'); const s = ler(); const o = s.ocorrencias.find((x) => x.id === id); o.foto_url = null; auditar(s, 'remover_foto', o.protocolo); salvar(s) },
+  async removerFoto(id, qual = 0) { exigir(['admin', 'moderador'], 'Sem permissão.'); const s = ler(); const o = s.ocorrencias.find((x) => x.id === id); if (qual !== 2) o.foto_url = null; if (qual !== 1) o.foto_url_2 = null; auditar(s, 'remover_foto', o.protocolo); salvar(s) },
   async apagarContato(id) { exigir(['admin', 'moderador'], 'Sem permissão.'); const s = ler(); const o = s.ocorrencias.find((x) => x.id === id); Object.assign(o, { contato_nome: '', contato_telefone: '', contato_email: '' }); auditar(s, 'apagar_contato', o.protocolo); salvar(s) },
   async listarEquipe() { exigir(['admin'], 'Somente administradores veem a equipe.'); return ler().equipe },
   async listarAuditoria() { exigir(['admin'], 'Somente administradores veem o registro.'); return ler().auditoria.slice(0, 50) },

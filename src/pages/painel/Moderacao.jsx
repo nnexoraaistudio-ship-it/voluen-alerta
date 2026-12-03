@@ -23,7 +23,12 @@ export default function Moderacao() {
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {pend.map((o) => (
             <button key={o.id} onClick={() => abrir(o.id)} className="card overflow-hidden text-left transition hover:-translate-y-0.5 hover:shadow-lg">
-              {o.foto_url ? <img src={o.foto_url} alt="" className="h-40 w-full object-cover" /> : <div className="grid h-10 place-items-center bg-slate-100 text-xs text-slate-400 sm:h-40 sm:text-sm">Sem foto</div>}
+              {o.foto_url ? (
+                <div className="relative">
+                  <img src={o.foto_url} alt="" className="h-40 w-full object-cover" />
+                  {o.foto_url_2 && <span className="absolute bottom-2 right-2 rounded-full bg-deep/80 px-2 py-0.5 text-xs font-semibold text-white">2 fotos</span>}
+                </div>
+              ) : <div className="grid h-10 place-items-center bg-slate-100 text-xs text-slate-400 sm:h-40 sm:text-sm">Sem foto</div>}
               <div className="p-4">
                 <div className="font-mono text-xs text-slate-400">{o.protocolo}</div>
                 <div className="mt-1 font-semibold">{CATEGORIAS[o.categoria].nome}</div>

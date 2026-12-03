@@ -1,3 +1,4 @@
+import { fotosDe } from '../../lib/fotosOcorrencia'
 import { useEffect, useState } from 'react'
 import { api } from '../../lib/api'
 import { CATEGORIAS, STATUS, FLUXO, MOTIVOS_RECUSA, OUTRO_MOTIVO, pode } from '../../lib/constants'
@@ -98,10 +99,14 @@ export default function Detalhe({ id, fechar }) {
             </div>
           )}
 
-          {o.foto_url ? (
-            <div>
-              <img src={o.foto_url} alt="Foto enviada pelo morador" className="max-h-72 w-full rounded-2xl object-cover" />
-              {pode.moderar(perfil.papel) && <button disabled={ocupado} onClick={() => fazer(() => api.removerFoto(o.id), 'Foto removida.')} className="mt-2 text-xs font-semibold text-rose-700">Remover foto (rosto, placa ou imprópria)</button>}
+          {fotosDe(o).length > 0 ? (
+            <div className={fotosDe(o).length > 1 ? 'grid gap-3 sm:grid-cols-2' : ''}>
+              {[o.foto_url, o.foto_url_2].map((u, i) => u && (
+                <div key={u}>
+                  <img src={u} alt={`Foto ${i + 1} enviada pelo morador`} className="max-h-72 w-full rounded-2xl object-cover" />
+                  {pode.moderar(perfil.papel) && <button disabled={ocupado} onClick={() => fazer(() => api.removerFoto(o.id, i + 1), 'Foto removida.')} className="mt-2 text-xs font-semibold text-rose-700">Remover {fotosDe(o).length > 1 ? `a foto ${i + 1}` : 'foto'} (rosto, placa ou imprópria)</button>}
+                </div>
+              ))}
             </div>
           ) : <div className="rounded-2xl bg-slate-50 p-4 text-sm text-slate-500">Sem foto.</div>}
 
