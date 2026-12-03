@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
 import { CATEGORIAS } from '../lib/constants'
 import { comprimirFoto } from '../lib/imagem'
-import { bairrosFixos, carregarBairros, acharBairro, ruasDoBairro, pontoDaRua, localizarTexto, normalizar, dentroDeImperatriz, enderecoDoPonto } from '../lib/endereco'
+import { bairrosFixos, carregarBairros, acharBairro, ruasDoBairro, pontoDaRua, localizarTexto, normalizar, dentroDeImperatriz, enderecoDoPonto, bairroDoPonto } from '../lib/endereco'
 import Mapa from '../components/Mapa'
 import { Icone, CatDot } from '../components/ui'
 import { AVISOS_EMAIL_LIGADOS, TEL_DEFESA_CIVIL, TEL_BOMBEIROS, MODO_DEMO } from '../config'
@@ -34,6 +34,8 @@ export default function Registrar() {
   const [linhas, setLinhas] = useState([])
   const [foco, setFoco] = useState(null)
   const bairroAtual = useRef('')
+  const bairrosRef = useRef(bairros)
+  bairrosRef.current = bairros
   // Local: 'gps' (padrão: localização do celular + confirmar no mapa) ou 'lista' (escolher bairro e rua).
   const [modo, setModo] = useState(MODO_DEMO ? 'lista' : 'gps') // na demonstração não há GPS: só bairro e rua
   const [confirmado, setConfirmado] = useState(false)
@@ -70,7 +72,7 @@ export default function Registrar() {
     setBairroInfo(b); setFoco([b.lat, b.lng])
     setGps('Carregando as ruas do bairro…')
     try {
-      const lista = await ruasDoBairro(b)
+      const lista = await Promise.race([ruasDoBairro(b), new Promise((_, rej) => setTimeout(() => rej(new Error('lento')), 6000))])
       if (bairroAtual.current !== valor) return
       setRuas(lista)
       if (!lista.length) setRuaManual(true)
@@ -122,9 +124,11 @@ export default function Registrar() {
   async function preencherEndereco(lat, lng) {
     try {
       const e = await enderecoDoPonto(lat, lng)
-      // O bairro do mapa aberto costuma vir errado em Imperatriz: a pessoa escolhe o bairro; só a rua é preenchida.
-      setD((x) => ({ ...x, rua: e.rua || x.rua }))
-      if (!e.rua) setGps('Confira o ponto no mapa e digite o nome da rua.')
+      // O bairro do mapa aberto às vezes erra em Imperatriz: só aceitamos se bater com a nossa lista (ou ficar bem perto de um centro de bairro).
+      const bairro = bairroDoPonto(lat, lng, bairrosRef.current, e.bairro)
+      setBairroManual(false)
+      setD((x) => ({ ...x, rua: e.rua || x.rua, bairro: bairro || x.bairro }))
+      setGps(!e.rua && !bairro ? 'Confira o ponto no mapa e digite o bairro e a rua.' : !bairro ? 'Confira o ponto e escolha o seu bairro.' : !e.rua ? 'Confira o ponto e digite o nome da rua.' : 'Confira o pino, o bairro e a rua. Se algo estiver errado, corrija.')
     } catch { setGps('Não conseguimos achar o nome da rua agora. Digite o bairro e a rua abaixo.') }
   }
 
