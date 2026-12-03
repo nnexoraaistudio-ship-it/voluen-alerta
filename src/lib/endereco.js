@@ -76,10 +76,7 @@ export async function acharBairro(texto) {
   const lista = await carregarBairros()
   const b = lista.find((x) => normalizar(x.nome) === k)
   if (!b) return null
-  if (b.lat == null) {
-    const r = await buscarTexto(`${b.nome}, Imperatriz, Maranhão`, CAIXA)
-    if (r) Object.assign(b, r)
-  }
+  // Bairro sem posição conhecida: não chutamos um lugar no mapa (a busca de texto erra muito em Imperatriz).
   return b.lat == null ? null : b
 }
 
@@ -129,9 +126,25 @@ async function buscarTexto(q, caixa) {
 
 // Plano B para rua digitada que não está na lista: procura só perto do bairro.
 export async function localizarTexto(rua, bairro) {
-  const perto = bairro?.lat != null ? `${bairro.lat - 0.015},${bairro.lng - 0.015},${bairro.lat + 0.015},${bairro.lng + 0.015}` : CAIXA
-  const r = await buscarTexto(`${rua}, Imperatriz, Maranhão`, perto)
-  return r
+  if (bairro?.lat == null) return null // sem bairro no mapa, a busca poderia cair numa rua de mesmo nome em outro lugar
+  const perto = `${bairro.lat - 0.01},${bairro.lng - 0.01},${bairro.lat + 0.01},${bairro.lng + 0.01}`
+  return buscarTexto(`${rua}, Imperatriz, Maranhão`, perto)
+}
+
+const metros = (a, b) => Math.hypot((a[0] - b[0]) * 111000, (a[1] - b[1]) * 111000 * Math.cos(a[0] * Math.PI / 180))
+
+// Bairro de um ponto: usa o nome do OpenStreetMap se bater com a nossa lista; senão o centro de bairro mais perto (até 1,2 km).
+export function bairroDoPonto(lat, lng, lista, nomeOsm) {
+  const k = normalizar(nomeOsm)
+  const igual = k && lista.find((b) => normalizar(b.nome) === k)
+  if (igual) return igual.nome
+  let melhor = null, dist = 1200
+  for (const b of lista) {
+    if (b.lat == null) continue
+    const d = metros([lat, lng], [b.lat, b.lng])
+    if (d < dist) { dist = d; melhor = b }
+  }
+  return melhor?.nome || ''
 }
 
 // Endereço aproximado de um ponto do mapa (bairro e rua), para preencher sozinho depois do GPS.
