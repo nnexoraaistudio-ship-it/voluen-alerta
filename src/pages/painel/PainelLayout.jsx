@@ -15,6 +15,7 @@ export default function PainelLayout() {
   const [novas, setNovas] = useState(0)
   const [som, setSom] = useState(() => { try { return localStorage.getItem('voluen-painel-som') !== 'nao' } catch { return true } })
   const vistas = useRef(null)
+  const abertoEm = useRef(Date.now())
   const ir = useNavigate()
 
   // Tempo real: atualiza a lista sozinho quando chega ocorrência nova ou muda uma situação.
@@ -29,16 +30,19 @@ export default function PainelLayout() {
     return () => { sair(); clearInterval(t); document.removeEventListener('visibilitychange', aoVoltar) }
   }, [perfil?.id, perfil?.papel]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Detecta ocorrências novas (que não estavam na lista antes) e avisa na tela, com som opcional.
+  // Detecta ocorrências novas e avisa na tela, com som opcional.
+  // Só conta como "nova" a que NÃO estava na lista E foi criada depois que o painel abriu. Assim a primeira
+  // carga da lista, uma ocorrência que volta a aparecer (ex.: desmarcar teste) ou uma edição não disparam o aviso.
   useEffect(() => {
-    if (!dados.dados) return
+    if (!dados.dados || !perfil?.papel) return
     const ids = new Set(dados.dados.map((o) => o.id))
     if (vistas.current) {
-      const chegaram = dados.dados.filter((o) => !vistas.current.has(o.id)).length
+      const desde = abertoEm.current - 2 * 60 * 1000 // folga para diferença de relógio
+      const chegaram = dados.dados.filter((o) => !vistas.current.has(o.id) && new Date(o.created_at).getTime() > desde).length
       if (chegaram > 0) { setNovas((n) => n + chegaram); if (som) tocarAviso() }
     }
     vistas.current = ids
-  }, [dados.dados]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [dados.dados, perfil?.papel]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const base = (MODO_DEMO ? 'DEMONSTRAÇÃO · ' : '') + 'Painel · Voluen Alerta'
