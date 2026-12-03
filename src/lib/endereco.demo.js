@@ -26,3 +26,4 @@ export async function localizarTexto() { return null }
 export const dentroDeImperatriz = (lat, lng) => lat >= -5.75 && lat <= -5.30 && lng >= -47.70 && lng <= -47.25
 export async function enderecoDoPonto() { throw new Error('Busca de endereço desligada na demonstração.') }
 export { centroDaRua }
+export const bairroDoPonto = () => '' // demonstração: sem GPS, o bairro é escolhido na lista

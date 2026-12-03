@@ -1,3 +1,4 @@
+import { fotosDe } from '../lib/fotosOcorrencia'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import { api } from '../lib/api'
@@ -88,7 +89,11 @@ export default function Acompanhar() {
           {r === null && <div className="card p-6 text-slate-600"><b className="text-deep">Protocolo não encontrado.</b> Confira se digitou igual ao que recebeu, com o formato {MODO_DEMO ? 'DEMO-ANO-NÚMERO' : 'VA-ANO-NÚMERO'}.</div>}
           {r && (
             <div className="card overflow-hidden">
-              {r.foto_url && <img src={r.foto_url} alt="Foto enviada" className="h-56 w-full object-cover" />}
+              {fotosDe(r).length > 0 && (
+                <div className="flex gap-0.5">
+                  {fotosDe(r).map((u, i) => <img key={u} src={u} alt={`Foto ${i + 1} enviada`} className="h-56 min-w-0 flex-1 object-cover" />)}
+                </div>
+              )}
               <div className="p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
