@@ -90,7 +90,7 @@ function Rodape() {
           </div>
           <Link to="/sobre" className="inline-block text-sm font-semibold text-slate-200 hover:text-white">Conheça o projeto e a Voluen →</Link>
           <p className="text-sm text-slate-400">Contato: <span className="select-all text-slate-200">{CONTATO_EMAIL}</span></p>
-          <p className="text-sm text-slate-400">Instagram: <a href="https://www.instagram.com/voluen.emalerta" target="_blank" rel="noopener noreferrer" className="text-slate-200 hover:text-white">@voluen.emalerta</a></p>
+          <p className="text-sm text-slate-400">Instagram: <a href="https://www.instagram.com/voluen.ofc" target="_blank" rel="noopener noreferrer" className="text-slate-200 hover:text-white">@voluen.ofc</a></p>
         </div>
       </div>
       <div className="border-t border-white/10">
