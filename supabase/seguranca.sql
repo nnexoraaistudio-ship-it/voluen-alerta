@@ -1,7 +1,9 @@
 -- =====================================================================
 -- Voluen Alerta · reforço de segurança e privacidade (auditoria de novembro/2026)
 -- Como usar: no Supabase, abra "SQL Editor" → "New query", cole este arquivo
--- inteiro e clique em "Run". Pode rodar de novo sem problema.
+-- inteiro e clique em "Run".
+-- ATENÇÃO: só rode este arquivo UMA vez, em banco novo, na ordem do supabase/LEIA-ME.md. Rodar depois de
+-- testes.sql/duas-fotos.sql desfaz proteções delas (e cria função duplicada).
 -- (Estas mesmas mudanças já estão no schema.sql, para instalações novas.)
 --
 -- O que ele faz:
