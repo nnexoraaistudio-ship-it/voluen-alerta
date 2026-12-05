@@ -1,7 +1,13 @@
 -- =====================================================================
 -- Voluen Alerta · estrutura do banco de dados (Supabase / PostgreSQL)
 -- Como usar: no Supabase, abra "SQL Editor", cole este arquivo inteiro
--- e clique em "Run". Pode rodar de novo sem problema.
+-- e clique em "Run".
+--
+-- ATENÇÃO (auditoria de 05/12/2026): NÃO rode este arquivo de novo num banco que já está em uso.
+-- Ele recria funções e permissões na versão ANTIGA e desfaz as proteções dos arquivos seguintes
+-- (testes no mapa público, sem auditoria, funções duplicadas...). Só para banco NOVO, e depois
+-- rode, nesta ordem: seguranca.sql, seguranca-2.sql, notificacoes.sql, testes.sql, duas-fotos.sql,
+-- seguranca-3.sql. Veja supabase/LEIA-ME.md.
 -- =====================================================================
 
 -- ---------- Tabelas ----------
